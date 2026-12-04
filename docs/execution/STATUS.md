@@ -4,7 +4,7 @@ Atualizado em 2026-12-04.
 
 ## Objetivo ativo
 
-Onda 59 (D-076/CP-59). Editor de títulos, textos e imagens das landing pages do FamTour, Feira, Guia e Workshop. Prévia autenticada e publicação explícita. Migration 0023 e validação no ThinkPad.
+Onda 59 (D-076/CP-59). Editor de títulos, textos e imagens das landing pages do FamTour, Feira, Guia e Workshop. Prévia autenticada e publicação explícita. React 19.3.1 e migration 0023 validados em homologação e publicados em produção em 04/12/2026.
 
 Ondas 45 a 58. Ajustes públicos da Home e das páginas de projeto, checkout público, Pix e cartão, acervo e vídeo institucional. Resultados e pendências nos respectivos checkpoints.
 
@@ -20,7 +20,7 @@ Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato 
 
 - Ondas 0–16: funcionalidades e publicações em CP-00 a CP-16.
 - Ondas 17–20: parser de conexão, renovação explícita de QR, fim do polling conectado e recuperação de histórico; CP-17 a CP-20.
-- Migrations remotas até 0020; produção usa D1 `2263d378-59c9-4e5a-8d9b-a6e0140767dd`.
+- Migrations remotas até 0023. Produção usa D1 `2263d378-59c9-4e5a-8d9b-a6e0140767dd`.
 - Conta Cloudflare New Wed: `41245f76790f4922487ec395c9e3bcec`, perfil Wrangler `newwed-production`.
 
 ## Ondas 21–25 concluídas
