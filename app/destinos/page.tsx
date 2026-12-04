@@ -1,7 +1,7 @@
-import { Suspense } from "react";
-import { DestinosSiteHeader } from "@/features/institutional/components/InstitutionalHeader";
-import { FamtourLanding } from "@/features/famtour/FamtourLanding";
+import { PublishedLanding } from "@/features/landing-pages/PublishedLanding";
+
+export const dynamic = "force-dynamic";
 
 export default function Page() {
-  return <><DestinosSiteHeader /><Suspense><FamtourLanding /></Suspense></>;
+  return <PublishedLanding slug="destinos" />;
 }

@@ -385,3 +385,9 @@ A arte horizontal do Guia, enviada sem texto, aparece na Home e na página Guia.
 ## D-075 — Arte do Guia no ecossistema da Home
 
 Na revisão de 10/11, a cliente confirmou que a arte horizontal da onda 57 era só para a página interna do Guia. Restaurar a arte vertical anterior no card Guia da Home e usar a mesma composição dos outros cards do ecossistema. A página interna mantém a arte horizontal.
+
+## D-076 — Conteúdo editável das landing pages públicas
+
+O painel oferece o menu Editar Landing Pages a administradores e gestores. O catálogo inicial usa as páginas de projeto existentes do FamTour, Feira, Guia e Workshop. Os campos e as posições de imagem são definidos no código. O valor original permanece como padrão até a primeira edição do campo.
+
+A prévia usa os componentes públicos em uma rota autenticada, com alterações mantidas na memória da aba até a confirmação. A publicação grava textos e imagens juntos no D1, verifica a revisão carregada e registra o autor e a data. As imagens JPG, PNG e WebP são limitadas a 512 KB após a preparação no navegador. O D1 guarda a imagem atual de cada posição e a URL pública leva a versão. A solução usa o D1 existente para preservar a decisão de operar sem assinatura R2.

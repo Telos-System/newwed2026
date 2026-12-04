@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProjectPage } from "@/features/institutional/components/ProjectPage";
+import { PublishedLanding } from "@/features/landing-pages/PublishedLanding";
 import { institutionalProjects } from "@/features/institutional/projects";
 
 export const metadata: Metadata = {
@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description: institutionalProjects.guia.description,
 };
 
+
+export const dynamic = "force-dynamic";
+
 export default function Page() {
-  return <ProjectPage projectId="guia" />;
+  return <PublishedLanding slug="guia" />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3,CalendarClock,Columns3,List,MessageSquare,RefreshCw,Search,X } from "lucide-react";
 import {validBillingDocument} from '@/features/billing/billing-document';
@@ -20,7 +21,7 @@ type Detail = { lead: Record<string, unknown>; answers: Array<Record<string, unk
 
 function stageLabel(stage: string) { return stage.replaceAll("_", " "); }
 
-export function AdminDashboard({ userName,canManageWhatsApp = false }: { userName: string;canManageWhatsApp?:boolean }) {
+export function AdminDashboard({ userName,canManageWhatsApp = false,canEditLandingPages = false }: { userName: string;canManageWhatsApp?:boolean;canEditLandingPages?:boolean }) {
   const [signingOut, setSigningOut] = useState(false);
   const [clientReady,setClientReady] = useState(false);
   useEffect(() => { setClientReady(true); },[]);
@@ -94,6 +95,7 @@ export function AdminDashboard({ userName,canManageWhatsApp = false }: { userNam
           <button onClick={() => setWorkspace("reports")} disabled={!clientReady} aria-label="Relatórios" className={`flex items-center gap-2 px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "reports" ? "bg-white text-[#191010]" : "text-white/65"}`}><BarChart3 size={16}/> Relatórios</button>
           {canManageWhatsApp && <button onClick={() => setWorkspace("agents")} aria-label="Atendentes" disabled={!clientReady} className={`px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "agents" ? "bg-white text-[#191010]" : "text-white/65"}`}>Atendentes</button>}
           {canManageWhatsApp && <button onClick={() => setWorkspace("whatsapp")} aria-label="WhatsApp" disabled={!clientReady} className={`px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "whatsapp" ? "bg-white text-[#191010]" : "text-white/65"}`}>WhatsApp</button>}
+          {canEditLandingPages && <Link href="/admin/landing-pages" className="px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-white/65 hover:text-white">Editar Landing Pages</Link>}
           <AdminNotifications/>
           <span className="hidden text-xs text-white/60 lg:block">{userName}</span>
           <button onClick={logout} disabled={signingOut} className="px-2 py-2 text-xs text-white/70 disabled:opacity-40">{signingOut ? "Saindo…" : "Sair"}</button>

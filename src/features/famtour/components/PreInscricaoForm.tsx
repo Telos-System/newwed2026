@@ -96,12 +96,14 @@ function SubDivisor({ children }: { children: React.ReactNode }) {
 type Props = {
   famtours: FamTour[];
   preSelectedSlug?: string;
+  preview?: boolean;
   onSuccess: (data: PreInscricaoData, famtourNome: string) => void;
 };
 
 export function PreInscricaoForm({
   famtours,
   preSelectedSlug,
+  preview = false,
   onSuccess,
 }: Props) {
   const showFamtourSelector = famtours.length >= 2;
@@ -153,7 +155,7 @@ export function PreInscricaoForm({
 
   // Restore draft (without auto-applying)
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (preview) return;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -163,7 +165,7 @@ export function PreInscricaoForm({
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [preview]);
 
   const resumeDraft = () => {
     if (savedDraftRef.current) {
@@ -290,7 +292,7 @@ export function PreInscricaoForm({
   const submitting = isSubmitting || pending;
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} inert={preview || undefined} noValidate>
       {showResumeBanner && (
         <div
           style={{

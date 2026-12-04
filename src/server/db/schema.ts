@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { check, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const timestamps = {
   createdAt: text("created_at").notNull(),
@@ -446,3 +446,23 @@ export const conversationProductMemory=sqliteTable('conversation_product_memory'
  focusJson:text('focus_json').notNull(),lastMessageAt:text('last_message_at').notNull(),lastMessageId:text('last_message_id').notNull(),
  revision:integer('revision').notNull().default(1),updatedAt:text('updated_at').notNull(),
 });
+
+export const landingPageContent = sqliteTable("landing_page_content", {
+  slug: text("slug").primaryKey().notNull(),
+  revision: text("revision").notNull(),
+  copyJson: text("copy_json").notNull(),
+  imagesJson: text("images_json").notNull(),
+  publishedAt: text("published_at").notNull(),
+  publishedBy: text("published_by").notNull(),
+});
+
+export const landingPageImages = sqliteTable("landing_page_images", {
+  slug: text("slug").notNull().references(() => landingPageContent.slug),
+  slot: text("slot").notNull(),
+  version: text("version").notNull(),
+  contentType: text("content_type", { enum: ["image/jpeg", "image/png", "image/webp"] }).notNull(),
+  dataBase64: text("data_base64").notNull(),
+}, table => [
+  primaryKey({ columns: [table.slug, table.slot] }),
+  check("content_type", sql`${table.contentType} IN ('image/jpeg', 'image/png', 'image/webp')`),
+]);

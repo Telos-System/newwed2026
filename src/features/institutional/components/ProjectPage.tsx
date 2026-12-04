@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { landingContent, type LandingValues } from "@/features/landing-pages/catalog";
 import { FeiraHistory } from "./FeiraHistory";
 import { InstitutionalHeader } from "./InstitutionalHeader";
 import { institutionalProjects, type InstitutionalProjectId } from "../projects";
 import { PROJECT_INSTAGRAM_URLS, waLink } from "../contact";
 
-export function ProjectPage({ projectId }: { projectId: InstitutionalProjectId }) {
+export function ProjectPage({ projectId, values }: { projectId: InstitutionalProjectId; values: LandingValues }) {
+  const { copy, image } = landingContent(projectId, values);
   const project = institutionalProjects[projectId];
   return (
     <div className={`nw-home nw-project-page nw-project-${projectId}`}>
@@ -14,25 +16,25 @@ export function ProjectPage({ projectId }: { projectId: InstitutionalProjectId }
           <div className="nw-detail-copy">
             <Link className="nw-back-link" href="/#projetos">← Todos os projetos</Link>
             {"brand" in project && <img className="nw-detail-brand" {...project.brand} />}
-            <p className="nw-eyebrow">{project.name} · {project.eyebrow}</p>
-            <h1 id="project-title">{project.title}</h1>
-            <p className="nw-detail-description">{project.description}</p>
+            <p className="nw-eyebrow">{project.name} · {copy("heroEyebrow")}</p>
+            <h1 id="project-title">{copy("heroTitle")}</h1>
+            <p className="nw-detail-description">{copy("heroDescription")}</p>
             <div className="nw-detail-actions">
-              <a className="nw-button nw-button-dark" href={projectId === "guia" ? "#contato" : waLink(`Olá! Gostaria de informações para ${projectId === "feira" ? "visitar a New Wed Feira" : "participar do New Wed Workshop"}.`)}>{project.primary}</a>
-              {projectId !== "feira" && <a className="nw-button nw-button-light-outline" href={project.secondary.href}>{project.secondary.label}</a>}
+              <a className="nw-button nw-button-dark" href={projectId === "guia" ? "#contato" : waLink(`Olá! Gostaria de informações para ${projectId === "feira" ? "visitar a New Wed Feira" : "participar do New Wed Workshop"}.`)}>{copy("heroAction")}</a>
+              {projectId !== "feira" && <a className="nw-button nw-button-light-outline" href={project.secondary.href}>{copy("secondaryAction")}</a>}
             </div>
           </div>
-          <img className="nw-detail-image" src={project.image} alt={project.imageAlt} />
+          <img className="nw-detail-image" src={image("cover")} alt={copy("coverAlt")} />
         </section>
         <section className="nw-detail-section" aria-labelledby="project-overview">
-          <p className="nw-eyebrow">{project.intro}</p>
-          <h2 id="project-overview">{project.heading}</h2>
+          <p className="nw-eyebrow">{copy("overviewEyebrow")}</p>
+          <h2 id="project-overview">{copy("overviewTitle")}</h2>
           <div className="nw-detail-grid">
             {project.pillars.map((pillar, index) => (
               <article key={pillar.title}>
                 <span className="nw-eyebrow">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.description}</p>
+                <h3>{copy(`pillar${index}Title`)}</h3>
+                <p>{copy(`pillar${index}Description`)}</p>
               </article>
             ))}
           </div>
@@ -50,19 +52,19 @@ export function ProjectPage({ projectId }: { projectId: InstitutionalProjectId }
         {"formats" in project && (
           <section className="nw-detail-section nw-detail-formats" id="formatos" aria-labelledby="project-formats">
             <p className="nw-eyebrow">Formatos de participação</p>
-            <h2 id="project-formats">{project.formatsHeading}</h2>
+            <h2 id="project-formats">{copy("formatsTitle")}</h2>
             <div className="nw-detail-grid">
-              {project.formats.map((format) => (
-                <article key={format.title}><h3>{format.title}</h3><p>{format.description}</p></article>
+              {project.formats.map((format, index) => (
+                <article key={format.title}><h3>{copy(`format${index}Title`)}</h3><p>{copy(`format${index}Description`)}</p></article>
               ))}
             </div>
           </section>
         )}
         <section className="nw-detail-contact" id="contato" aria-labelledby="project-contact">
           <p className="nw-eyebrow">{projectId === "guia" ? "Fale com a equipe" : "Faça parte do"} · {project.name}{projectId === "feira" ? " Tendência" : ""}</p>
-          <h2 id="project-contact">{project.closing}</h2>
-          <p>{project.closingDescription}</p>
-          <a className="nw-button nw-button-dark" href={waLink(`Olá! Gostaria de informações sobre ${project.name}${projectId === "feira" ? " para ser expositor" : ""}.`)} target="_blank" rel="noopener noreferrer">{project.contact}</a>
+          <h2 id="project-contact">{copy("contactTitle")}</h2>
+          <p>{copy("contactDescription")}</p>
+          <a className="nw-button nw-button-dark" href={waLink(`Olá! Gostaria de informações sobre ${project.name}${projectId === "feira" ? " para ser expositor" : ""}.`)} target="_blank" rel="noopener noreferrer">{copy("contactAction")}</a>
         </section>
       </main>
       <footer className="nw-footer">

@@ -16,7 +16,7 @@ import { PreInscricaoForm } from "@/features/famtour/components/PreInscricaoForm
 import { SuccessScreen } from "@/features/famtour/components/SuccessScreen";
 import { FAMTOUR_EDITIONS, toLegacyFamTour } from "@/features/famtour/lib/famtours";
 import type { PreInscricaoData } from "@/features/famtour/lib/schemas/preInscricao";
-import {famtourInformation} from '@/content/famtour-information';
+import { landingContent, type LandingValues } from "@/features/landing-pages/catalog";
 import {EbookPopup} from './components/EbookPopup';
 
 function Divisor({ children }: { children: React.ReactNode }) {
@@ -48,7 +48,8 @@ function Divisor({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function FamtourLanding() {
+export function FamtourLanding({ values, preview }: { values: LandingValues; preview: boolean }) {
+  const { copy } = landingContent("destinos", values);
   const searchParams = useSearchParams();
   const router = useRouter();
   const source = searchParams.get("origem");
@@ -86,7 +87,7 @@ export function FamtourLanding() {
 
   return (
     <SiteShell>
-      <EbookPopup openOnEntry={!fromEbook && source !== "inscricao"} />
+      {!preview && <EbookPopup openOnEntry={!fromEbook && source !== "inscricao"} />}
       <Toaster position="top-center" richColors />
       <main
         className="famtour-landing bg-white"
@@ -97,7 +98,7 @@ export function FamtourLanding() {
       >
         {!success ? (
           <>
-            <HeroSplit />
+            <HeroSplit values={values} />
 
             {/* Parceiros e marcas apoiadoras */}
             <ParceirosLogos />
@@ -115,10 +116,10 @@ export function FamtourLanding() {
                   margin: 0,
                 }}
               >
-                Não é uma viagem.
+                {copy("experienceTitle")}
                 <br />
                 <em style={{ fontStyle: "italic", fontWeight: 300 }}>
-                  É uma especialização no destino.
+                  {copy("experienceEmphasis")}
                 </em>
               </h2>
               <p
@@ -132,7 +133,7 @@ export function FamtourLanding() {
                   textAlign: "center",
                 }}
               >
-                {famtourInformation.landingDescription}
+                {copy("experienceDescription")}
               </p>
               <button
                 type="button"
@@ -152,7 +153,7 @@ export function FamtourLanding() {
                   cursor: "pointer",
                 }}
               >
-                CONFIRA EDIÇÕES ANTERIORES
+                {copy("historyAction")}
               </button>
             </section>
 
@@ -173,8 +174,8 @@ export function FamtourLanding() {
               id="famtours"
               className="mx-auto max-w-[1100px] scroll-mt-20 px-6 pb-10 pt-10 md:pb-12 md:pt-12"
             >
-              <OpenEditionsHeading />
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+              <OpenEditionsHeading eyebrow={copy("editionsEyebrow")} title={copy("editionsTitle")} />
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8" inert={preview || undefined}>
                 {famtours.map((f) => (
                   <FamTourCard
                     key={f.id}
@@ -190,9 +191,10 @@ export function FamtourLanding() {
               id="form"
               className="mx-auto max-w-[720px] px-6 pb-12 pt-10 md:py-16"
             >
-              <InterestFormHeading />
+              <InterestFormHeading title={copy("interestTitle")} description={copy("interestDescription")} />
               <PreInscricaoForm
                 famtours={formFamtours}
+                preview={preview}
                 preSelectedSlug={edicao}
                 onSuccess={(data, famtourNome) =>
                   setSuccess({ data, famtourNome })

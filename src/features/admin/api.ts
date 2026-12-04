@@ -2,10 +2,12 @@ export class AdminApiError extends Error {
   constructor(message:string,public status:number,public code?:string) {super(message);}
 }
 export async function adminApi<T>(url:string,init?:RequestInit):Promise<T> {
+ const headers = new Headers(init?.headers);
+ if (!(init?.body instanceof FormData) && !headers.has('content-type')) headers.set('content-type', 'application/json');
  const readOnly=['GET','HEAD'].includes((init?.method??'GET').toUpperCase());
  for(let attempt=0;;attempt++){
   let response:Response;
-  try{response=await fetch(url,{...init,headers:{'content-type':'application/json',...init?.headers}});}
+  try{response=await fetch(url,{...init,headers});}
   catch(error){
    if(init?.signal?.aborted)throw error;
    if(readOnly&&attempt<2){await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));continue;}

@@ -12,7 +12,7 @@ export function responseWithRequestId(response: Response, requestId: string) {
   return response;
 }
 
-export async function readJsonWithLimit(request: Request | Response, maxBytes: number) {
+export async function readBodyWithLimit(request: Request | Response, maxBytes: number) {
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > maxBytes) throw new HttpError(413,"PAYLOAD_TOO_LARGE","O payload excede o limite permitido.");
   const reader = request.body?.getReader();
@@ -30,6 +30,11 @@ export async function readJsonWithLimit(request: Request | Response, maxBytes: n
   const body = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) { body.set(chunk,offset);offset += chunk.byteLength; }
+  return body;
+}
+
+export async function readJsonWithLimit(request: Request | Response, maxBytes: number) {
+  const body = await readBodyWithLimit(request, maxBytes);
   try { return JSON.parse(new TextDecoder().decode(body)) as unknown; }
   catch { throw new HttpError(400,"INVALID_JSON","O payload JSON é inválido."); }
 }

@@ -1,26 +1,12 @@
 # Status de execução
 
-Atualizado em: 2026-11-10.
+Atualizado em 2026-12-04.
 
 ## Objetivo ativo
 
-Onda 58 (D-075/CP-58). Restauração da arte vertical do card Guia no ecossistema da Home.
+Onda 59 (D-076/CP-59). Editor de títulos, textos e imagens das landing pages do FamTour, Feira, Guia e Workshop. Prévia autenticada e publicação explícita. Migration 0023 e validação no ThinkPad.
 
-Onda 57 (D-074/CP-57). Vídeo institucional na abertura da Home, banner horizontal do Guia e confirmação simplificada do e-book.
-
-Onda 56 (D-073/CP-56): revisão de Feira, Workshop e Destinos após os encaminhamentos de 09/11, vídeo de 2024 no acervo e PDF de Noronha disponível após cadastro.
-
-Onda 55 (D-072/CP-55): dez fotos no carrossel de Destinos, tipografia compartilhada na abertura e marcas oficiais nas páginas da Feira e do Guia.
-
-Onda 54 (D-071/CP-54): foto de 2026 e marca em negativo na Home, capas de 2022 a 2025, duas revistas no Guia e menu institucional em Destinos.
-
-Onda 53 (D-070/CP-53): Pix à vista e cartão em até 12x com seleção antes do Asaas. Repasse confirmado no simulador da conta para as quatro edições.
-
-Onda 52 (D-069/CP-52): mosaico do acervo da Feira restaurado e vídeo de 2026 validado no canal oficial. A capa nova e o vídeo de 2027 dependem do envio da equipe.
-
-Onda 51 (D-068/CP-51): referência visual original da Feira recuperada, compra direta visível nos cards e nas páginas das quatro edições e cotação Azul identificada como previsão. A Onda 50 publicou o checkout público após homologar Pix e cartão em 12x no Sandbox. Os ajustes anteriores de parceiros e Instagram da Onda 47 estão em CP-47.
-
-Onda 45 (CP-45/D-065): ajustes públicos da Home, Feira, Destinos e pré-inscrição. PDF final, envio por e-mail, checkout público, checkout do Guia Profissional e parte do acervo histórico continuam pendentes de material ou integração confirmados.
+Ondas 45 a 58. Ajustes públicos da Home e das páginas de projeto, checkout público, Pix e cartão, acervo e vídeo institucional. Resultados e pendências nos respectivos checkpoints.
 
 Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato e orientação do usuário. Branch `codex/wave-44-ebook-mobile`, base `38de100`; somente CSS mobile e testes de dimensão/horizontal. Nove cenários dedicados aprovados; gate completo em andamento. Contato avisado, mensagem lida às 12:39. Produção segue na onda 43/PR 28, web `1c0778f4-c58d-4e61-87e8-e8b2864be570`; abertura imediata preservada. Cópia de trabalho em `/Users/victorcorreia/.codex/recovery/newwed41-20261105`.
 
