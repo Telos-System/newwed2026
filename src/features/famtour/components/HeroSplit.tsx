@@ -18,12 +18,12 @@ function subscribeToMotionPreference(notify: () => void) {
   return () => preference.removeEventListener("change", notify);
 }
 
-export function HeroSplit({ values }: { values: LandingValues }) {
+export function HeroSplit({ values, preview, initialImage }: { values: LandingValues; preview: boolean; initialImage?: string }) {
   const content = landingContent("destinos", values);
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(() => Math.max(0, slides.findIndex(slide => slide.image === initialImage)));
   const [playbackOverride, setPlaybackOverride] = useState<boolean | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, initialMotionPreference);
-  const playing = playbackOverride ?? !reducedMotion;
+  const playing = playbackOverride ?? (!preview && !reducedMotion);
   const previous = wrapSlide(current - 1);
   const next = wrapSlide(current + 1);
 
@@ -39,10 +39,10 @@ export function HeroSplit({ values }: { values: LandingValues }) {
         <a className="nw-back-link" href="/#projetos">← Todos os projetos</a>
         <img src="/logo-newed-destinos-transparent.png" width={72} height={72} alt="New Wed Destinos" className="nw-detail-brand nw-destinos-hero-brand" />
         <p className="nw-eyebrow">New Wed Destinos</p>
-        <h1 id="destinos-title">{content.copy("heroTitle")} <span>{content.copy("heroEdition")}</span></h1>
-        <p className="nw-detail-description">{content.copy("heroDescription")}</p>
+        <h1 id="destinos-title" data-landing-copy="heroTitle">{content.copy("heroTitle")} <span data-landing-copy="heroEdition">{content.copy("heroEdition")}</span></h1>
+        <p className="nw-detail-description" data-landing-copy="heroDescription">{content.copy("heroDescription")}</p>
         <div className="nw-detail-actions">
-          <a href="#famtours" className="nw-button nw-destinos-cta">{content.copy("heroAction")}</a>
+          <a data-landing-copy="heroAction" href="#famtours" className="nw-button nw-destinos-cta">{content.copy("heroAction")}</a>
         </div>
       </div>
 
@@ -51,7 +51,7 @@ export function HeroSplit({ values }: { values: LandingValues }) {
           const slide = slides[index]!;
           const active = index === current;
           return (
-            <img key={slide.image} src={content.image(slide.image)}
+            <img key={slide.image} data-landing-image={active ? slide.image : undefined} src={content.image(slide.image)}
               alt={active ? content.copy(`alt-${slide.image}`) : ""} aria-hidden={!active}
               className={active ? "is-active" : undefined}
               loading={active ? "eager" : "lazy"}

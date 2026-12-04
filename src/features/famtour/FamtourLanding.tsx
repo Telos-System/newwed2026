@@ -48,7 +48,7 @@ function Divisor({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function FamtourLanding({ values, preview }: { values: LandingValues; preview: boolean }) {
+export function FamtourLanding({ values, preview, previewImage }: { values: LandingValues; preview: boolean; previewImage?: string }) {
   const { copy } = landingContent("destinos", values);
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -98,7 +98,7 @@ export function FamtourLanding({ values, preview }: { values: LandingValues; pre
       >
         {!success ? (
           <>
-            <HeroSplit values={values} />
+            <HeroSplit key={previewImage} values={values} preview={preview} initialImage={previewImage} />
 
             {/* Parceiros e marcas apoiadoras */}
             <ParceirosLogos />
@@ -107,6 +107,7 @@ export function FamtourLanding({ values, preview }: { values: LandingValues; pre
             <section id="experiencia" className="mx-auto max-w-[720px] px-6 py-12 text-center md:py-16">
               <Divisor>O que é</Divisor>
               <h2
+                data-landing-copy="experienceTitle"
                 style={{
                   fontFamily: "'Fedra Sans Std', sans-serif",
                   fontWeight: 300,
@@ -118,11 +119,12 @@ export function FamtourLanding({ values, preview }: { values: LandingValues; pre
               >
                 {copy("experienceTitle")}
                 <br />
-                <em style={{ fontStyle: "italic", fontWeight: 300 }}>
+                <em data-landing-copy="experienceEmphasis" style={{ fontStyle: "italic", fontWeight: 300 }}>
                   {copy("experienceEmphasis")}
                 </em>
               </h2>
               <p
+                data-landing-copy="experienceDescription"
                 style={{
                   fontFamily: "'Fedra Sans Std', sans-serif",
                   fontWeight: 350,
@@ -137,6 +139,7 @@ export function FamtourLanding({ values, preview }: { values: LandingValues; pre
               </p>
               <button
                 type="button"
+                data-landing-copy="historyAction"
                 onClick={() => scrollTo("edicoes-anteriores")}
                 style={{
                   marginTop: "2rem",
