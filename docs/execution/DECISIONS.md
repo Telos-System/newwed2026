@@ -391,3 +391,7 @@ Na revisão de 10/11, a cliente confirmou que a arte horizontal da onda 57 era s
 O painel oferece o menu Editar Landing Pages a administradores e gestores. O catálogo inicial usa as páginas de projeto existentes do FamTour, Feira, Guia e Workshop. Os campos e as posições de imagem são definidos no código. O valor original permanece como padrão até a primeira edição do campo.
 
 A prévia usa os componentes públicos em uma rota autenticada, com alterações mantidas na memória da aba até a confirmação. A publicação grava textos e imagens juntos no D1, verifica a revisão carregada e registra o autor e a data. As imagens JPG, PNG e WebP são limitadas a 512 KB após a preparação no navegador. O D1 guarda a imagem atual de cada posição e a URL pública leva a versão. A solução usa o D1 existente para preservar a decisão de operar sem assinatura R2.
+
+## D-077 — Editar na própria landing page
+
+A cliente autenticada como administradora ou gestora entra na página pública e usa o botão Editar. Clicar no conteúdo abre o campo correspondente. O rascunho aparece nos mesmos componentes usados pelos visitantes e pode ser conferido com a barra lateral recolhida. A confirmação grava textos e imagens pela API existente e publica em uma única revisão. O catálogo do painel serve de atalho para o modo de edição dessas mesmas páginas.

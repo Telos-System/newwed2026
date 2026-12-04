@@ -4,6 +4,8 @@ Atualizado em 2026-12-04.
 
 ## Objetivo ativo
 
+Onda 60 (D-077/CP-60). Edição dentro das landing pages públicas, com atualização ao vivo e confirmação antes de publicar.
+
 Onda 59 (D-076/CP-59). Editor de títulos, textos e imagens das landing pages do FamTour, Feira, Guia e Workshop. Prévia autenticada e publicação explícita. React 19.3.1 e migration 0023 validados em homologação e publicados em produção em 04/12/2026.
 
 Ondas 45 a 58. Ajustes públicos da Home e das páginas de projeto, checkout público, Pix e cartão, acervo e vídeo institucional. Resultados e pendências nos respectivos checkpoints.
