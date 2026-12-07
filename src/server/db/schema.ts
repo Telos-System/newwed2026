@@ -49,10 +49,16 @@ export const publicCheckoutSessions = sqliteTable("public_checkout_sessions", {
   status: text("status").notNull(),
   providerId: text("provider_id").unique(),
   expiresAt: text("expires_at").notNull(),
+  contactId: text("contact_id").references(() => famtourCheckoutContacts.id),
+  accessHash: text("access_hash").references(() => famtourCheckoutAccess.accessHash),
+  billingDocumentCiphertext: text("billing_document_ciphertext"),
   ...timestamps,
 }, (table) => [
   index("public_checkout_unissued_expiry_idx").on(table.expiresAt)
     .where(sql`${table.status} IN ('QUEUED','SUBMITTING') AND ${table.providerId} IS NULL`),
+  index("public_checkout_contact_history_idx").on(table.contactId,sql`${table.createdAt} DESC`),
+  uniqueIndex("public_checkout_one_payable_per_contact_idx").on(table.contactId)
+    .where(sql`${table.contactId} IS NOT NULL AND ${table.status} IN ('QUEUED','SUBMITTING','READY')`),
 ]);
 
 export const leads = sqliteTable("leads", {
@@ -80,6 +86,27 @@ export const leads = sqliteTable("leads", {
   index("leads_stage_idx").on(table.stage),
   uniqueIndex("leads_source_external_uidx").on(table.sourceSystem, table.externalId),
 ]);
+
+export const famtourCheckoutContacts = sqliteTable("famtour_checkout_contacts", {
+  id: text("id").primaryKey(),
+  leadId: text("lead_id").notNull().references(() => leads.id),
+  editionId: text("edition_id").notNull().references(() => editions.id),
+  step: text("step", { enum: ["DETAILS","PAYMENT"] }).notNull(),
+  whatsappConsentAt: text("whatsapp_consent_at"),
+  whatsappConsentVersion: text("whatsapp_consent_version"),
+  whatsappConsentPhone: text("whatsapp_consent_phone"),
+  lastActivityAt: text("last_activity_at").notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [
+  uniqueIndex("famtour_checkout_contacts_lead_edition_uidx").on(table.leadId,table.editionId),
+  index("famtour_checkout_contacts_activity_idx").on(table.lastActivityAt,table.id),
+]);
+
+export const famtourCheckoutAccess = sqliteTable("famtour_checkout_access", {
+  accessHash: text("access_hash").primaryKey(),
+  contactId: text("contact_id").notNull().references(() => famtourCheckoutContacts.id),
+  billingDocumentCiphertext: text("billing_document_ciphertext"),
+});
 
 export const leadAnswers = sqliteTable("lead_answers", {
   id: text("id").primaryKey(),

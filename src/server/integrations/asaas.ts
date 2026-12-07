@@ -45,6 +45,9 @@ export async function asaasRequest<T>(env: AsaasEnvironment,path: string,init: R
   if(response.body){try{body=await readJsonWithLimit(response,512*1024) as Record<string,unknown>;}catch{if(response.ok)throw new HttpError(502,'ASAAS_INVALID_RESPONSE','O Asaas retornou uma resposta inválida.');}}
   if (!response.ok) {
     console.error(JSON.stringify({ level:"error",event:"asaas.request_failed",route:path.split('/')[1]?.split('?')[0],status:response.status }));
+    if (response.status === 400 && path === "/checkouts" && init.method === "POST") {
+      throw new HttpError(422,"ASAAS_CHECKOUT_REJECTED","O Asaas recusou os dados do pagamento.");
+    }
     if (response.status === 404) throw new HttpError(404,"ASAAS_RESOURCE_NOT_FOUND","Recurso Asaas não encontrado.");
     if(response.status===401||response.status===403)throw new HttpError(503,'ASAAS_AUTH_FAILED','Confira a chave e o ambiente Asaas configurados.');
     throw new HttpError(502,"ASAAS_ERROR","O Asaas não aceitou a solicitação.");

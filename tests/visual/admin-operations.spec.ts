@@ -64,3 +64,21 @@ for(const [name,width,height]of [['mobile',390,844],['tablet',768,1024],['deskto
  fail=true;await page.getByRole('button',{name:'Atualizar pagamentos',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'VALIDACAO indisponibilidade temporária.'})).toBeVisible();await expect(page.getByText('Pagamento: Pago',{exact:true})).toBeVisible();expect(mutations).toBe(0);
  await page.screenshot({path:`test-results/checkout-confirmation-${name}.png`,fullPage:true});
 });
+
+test("fila do Famtour identifica a etapa e só oferece WhatsApp quando autorizado",async({page})=>{
+  const common = {leadId:"lead",email:"famtour@example.test",phone:"(81) 90000-1001",edition:"Famtour Alagoas",lastActivityAt:"2026-12-06T15:00:00.000Z"};
+  await page.route("**/api/admin/famtour-recovery",route=>route.fulfill({json:{nextCursor:null,items:[
+    {...common,id:"permitido",name:"Pessoa Autorizada",step:"DETAILS",paymentStatus:null,canContact:true},
+    {...common,id:"sem-permissao",name:"Pessoa Sem Permissão",step:"PAYMENT",paymentStatus:"EXPIRED",canContact:false},
+  ]}}));
+  await page.goto(`${origin}/admin`);
+  await page.getByRole("button",{name:"Recuperação",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Recuperação de checkout"})).toBeVisible();
+  const allowed = page.getByRole("listitem").filter({hasText:"Pessoa Autorizada"});
+  const denied = page.getByRole("listitem").filter({hasText:"Pessoa Sem Permissão"});
+  await expect(allowed).toContainText("Dados para cobrança");
+  await expect(allowed.getByRole("link",{name:"Abrir WhatsApp"})).toHaveAttribute("href","/api/admin/famtour-recovery/permitido");
+  await expect(denied).toContainText("Pagamento expirado");
+  await expect(denied).toContainText("Contato indisponível");
+  await expect(denied.getByRole("link",{name:"Abrir WhatsApp"})).toHaveCount(0);
+});

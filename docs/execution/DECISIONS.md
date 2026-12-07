@@ -395,3 +395,14 @@ A prévia usa os componentes públicos em uma rota autenticada, com alterações
 ## D-077 — Editar na própria landing page
 
 A cliente autenticada como administradora ou gestora entra na página pública e usa o botão Editar. Clicar no conteúdo abre o campo correspondente. O rascunho aparece nos mesmos componentes usados pelos visitantes e pode ser conferido com a barra lateral recolhida. A confirmação grava textos e imagens pela API existente e publica em uma única revisão. O catálogo do painel serve de atalho para o modo de edição dessas mesmas páginas.
+
+
+## D-078 — Captura de lead antes do pagamento no Famtour
+
+A jornada pública começa em **Garantir minha vaga**. Nome, WhatsApp e e-mail validados entram no CRM com o interesse por edição. A etapa seguinte pede os dados mínimos de inscrição e cobrança. A New Wed apresenta as condições de Pix e cartão, e o Asaas confirma o número de parcelas.
+
+O WhatsApp de recuperação tem autorização opcional e começa desmarcado. A fila sinaliza checkout não pago após uma hora sem atividade, incluindo quem já chegou ao pagamento. A equipe faz o contato manual.
+
+Link de pagamento e reserva duram 15 minutos. O sistema reaproveita a tentativa pagável e só troca o meio após o Asaas confirmar o cancelamento. Compra confirmada sai da fila.
+
+[Plano aprovado](https://chatgpt.com/space/page_c93e146a809c8191ad96c471999d6685). A verificação da implementação está em CP-61.

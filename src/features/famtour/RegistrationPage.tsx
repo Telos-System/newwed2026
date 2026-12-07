@@ -49,7 +49,7 @@ export function InscricaoPage({ edition,checkoutId }: PageProps) {
         {checkoutId && <FamtourCheckoutReturn id={checkoutId} slug={edition.slug} contactHref={interestHref}/>}
         <section className="grid min-h-[34rem] grid-cols-1 bg-[#191010] text-white lg:grid-cols-2">
           <div className="order-2 flex items-center px-6 py-12 md:px-12 lg:order-1 lg:px-[clamp(3rem,7vw,7rem)]">
-            <div className="max-w-xl">
+            <div className="w-full max-w-xl">
               <p className="font-sans text-xs uppercase tracking-[0.2em] text-[#D9BE83]">
                 FAMTOUR NEW WED 2027
               </p>
@@ -68,7 +68,7 @@ export function InscricaoPage({ edition,checkoutId }: PageProps) {
                   AÉREO INCLUSO
                 </span>
               </div>
-              <FamtourCheckoutButton edition={edition} className="mt-7 max-w-sm" />
+              <FamtourCheckoutButton id="checkout" edition={edition} className="mt-7 max-w-sm" />
               <a href="#condicoes" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
                 Ver condições de pagamento
               </a>
@@ -159,8 +159,7 @@ export function InscricaoPage({ edition,checkoutId }: PageProps) {
               <p className="max-w-sm font-sans text-sm leading-relaxed text-[#191010]">
                 Pague com Pix ou cartão em até {edition.parcelaQuantidade}x pelo Asaas. A vaga é confirmada após a aprovação do pagamento.
               </p>
-              <FamtourCheckoutButton edition={edition} className="mt-4 max-w-sm" />
-              <a href={interestHref} className="mt-4 inline-flex min-h-12 items-center border border-current px-5 py-3 font-sans text-sm font-semibold text-[var(--color-destinos-ink)] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-destinos-ink)]">
+              <a href={interestHref} className="mt-3 inline-flex min-h-11 items-center font-sans text-sm underline underline-offset-4">
                 Pedir contato da equipe
               </a>
             </div>

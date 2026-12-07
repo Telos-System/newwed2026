@@ -330,7 +330,10 @@ for (const [viewportName,width,height] of viewports) {
       await expect(page.locator("#form")).toBeInViewport();
       await page.locator("#famtours").getByRole("link", { name: "Ver mais informações", exact: true }).nth(index).click();
       await expect(page).toHaveURL(`${siteOrigin}/destinos/inscricao/${slug}`);
-      await expect(page.getByRole("button", { name: /Comprar agora/ }).first()).toBeVisible();
+      const purchase = page.getByRole("button", { name: "Garantir minha vaga", exact: true });
+      await expect(purchase).toHaveCount(1);
+      await expect(purchase).toBeVisible();
+      await expect(page.getByRole("group", { name: "Escolha a forma de pagamento" })).toHaveCount(0);
       const flights = page.getByRole("region", { name: "Voos previstos com a Azul" });
       await expect(flights.getByText(/Ida ·/)).toBeVisible();
       await expect(flights.getByText(/Volta ·/)).toBeVisible();

@@ -74,8 +74,10 @@ export async function POST(request: Request,{ params }:{ params:Promise<{ id:str
         env.DB.prepare(`UPDATE availability SET reserved=reserved+1,version=version+1,updated_at=?
           WHERE edition_id=? AND reserved+sold<(SELECT capacity FROM editions WHERE id=?)
           AND EXISTS (SELECT 1 FROM leads WHERE id=? AND stage='QUALIFICADO' AND edition_id=?)
-          AND NOT EXISTS (SELECT 1 FROM checkouts WHERE lead_id=? AND reservation_released_at IS NULL AND status NOT IN ('PAID','OVERDUE','CANCELLED','REFUNDED'))`)
-          .bind(now,input.editionId,input.editionId,leadId,input.editionId,leadId),
+          AND NOT EXISTS (SELECT 1 FROM checkouts WHERE lead_id=? AND reservation_released_at IS NULL AND status NOT IN ('PAID','OVERDUE','CANCELLED','REFUNDED'))
+          AND NOT EXISTS (SELECT 1 FROM public_checkout_sessions p JOIN famtour_checkout_contacts c ON c.id=p.contact_id
+            WHERE c.lead_id=? AND c.edition_id=? AND p.status IN ('QUEUED','SUBMITTING','READY','PAID','PAYMENT_REVIEW'))`)
+          .bind(now,input.editionId,input.editionId,leadId,input.editionId,leadId,leadId,input.editionId),
         env.DB.prepare(`INSERT INTO checkouts (id,lead_id,edition_id,price_batch_id,provider,method,installment_count,amount_cents,status,financial_status,send_status,idempotency_key,authorized_by,expires_at,request_id,created_at,updated_at,conversation_id,whatsapp_instance_id,delivery_channel,billing_document_ciphertext)
           SELECT ?,?,?,?,'asaas',?,?,?,'CREATING','NOT_STARTED','NOT_REQUESTED',?,?,?,?,?,?,?,?,?,? WHERE changes()=1`)
           .bind(checkoutId,leadId,input.editionId,input.priceBatchId,input.method,input.installmentCount,offer.amount_cents,idempotencyKey,actor.id,expiresAt,requestId,now,now,conversation?.id??null,conversation?.whatsapp_instance_id??null,useUazapi?"uazapi":"meta",encryptedDocument),

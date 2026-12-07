@@ -1,16 +1,24 @@
 # Checkout público do Famtour
 
-## Contrato para o site
+## Jornada
 
-- Consulte `GET /api/public/config` para obter `publicCheckoutEnabled` e `turnstileSiteKey`.
-- `POST /api/public/checkouts` com `Idempotency-Key: <UUID aleatório>` e JSON `{ "editionSlug": "...", "turnstileToken": "..." }`. O Turnstile usa a ação `public_checkout`. Use a mesma chave ao repetir a mesma tentativa e outra chave para uma nova tentativa após falha, cancelamento ou expiração.
-- HTTP 202 inicia a reserva. HTTP 200 devolve a mesma reserva para uma repetição. Os campos são `checkoutId`, `editionSlug`, `status`, `checkoutUrl` e `expiresAt`. O site consulta `GET /api/public/checkouts/{checkoutId}` enquanto `status` for `QUEUED`. O prazo começa de novo quando o consumidor inicia a solicitação ao Asaas.
-- Redirecione para `checkoutUrl` quando o status for `READY` e houver URL. O Asaas apresenta Pix e cartão até o limite do lote. O comprador fornece os dados diretamente ao Asaas.
-- O Asaas volta a `/destinos/inscricao/{editionSlug}?checkout={checkoutId}&retorno={concluido|cancelado|expirado}`. Consulte o GET antes de mostrar confirmação. `AWAITING_CONFIRMATION` indica que o prazo do link acabou e o evento do provedor ainda não chegou. Só `PAID` representa compra confirmada. `PAYMENT_REVIEW` deve encaminhar o comprador ao atendimento com o identificador do checkout.
+- **Garantir minha vaga** abre a identificação. O navegador valida nome, WhatsApp e e-mail e salva o contato antes de avançar. A autorização opcional de recuperação por WhatsApp começa desmarcada.
+- `POST /api/public/checkout-contact` usa `X-Checkout-Access` com UUID aleatório e valida Turnstile na primeira captura. A combinação de e-mail e WhatsApp normalizados identifica o lead. A edição e o progresso ficam em `famtour_checkout_contacts`. O token do navegador é armazenado somente como hash no servidor.
+- `PATCH /api/public/checkout-contact` valida e cifra o CPF/CNPJ para cobrança. Os dados do cartão ficam no Asaas.
+- `POST /api/public/checkouts` exige o cadastro anterior, `X-Checkout-Access` e `Idempotency-Key`. O corpo inclui `editionSlug` e `paymentMethod`. Use a mesma chave para repetir a mesma solicitação. Sessões anteriores podem ser consultadas e retomadas pela chave original.
+- A New Wed mostra os valores de Pix e cartão do lote. No cartão, o comprador confirma o número de parcelas no checkout hospedado.
+- Link e reserva duram 15 minutos. Enquanto o checkout anterior puder receber pagamento, a API reaproveita a tentativa autorizada. A troca de meio solicita cancelamento com `DELETE /api/public/checkouts/{id}` e aguarda o evento `CHECKOUT_CANCELED`. Um resultado de criação indefinido exige conciliação antes de abrir outro checkout.
+- O Asaas volta a `/destinos/inscricao/{editionSlug}?checkout={checkoutId}&retorno={concluido|cancelado|expirado}`. Use `GET /api/public/checkouts/{id}` para consultar o estado. Só `PAID` confirma a vaga.
 
-## Operação
+## Recuperação no CRM
 
-- O preço vem do lote ativo e a reserva usa a mesma disponibilidade da venda assistida. O Worker comercial guarda a chave Asaas. A aplicação usa fila existente e nunca recebe dados de cartão ou CPF deste checkout.
-- Cadastre um webhook exclusivo para `https://newwed.com.br/api/webhooks/asaas/checkout` com envio sequencial e os eventos `CHECKOUT_CREATED`, `CHECKOUT_PAID`, `CHECKOUT_CANCELED` e `CHECKOUT_EXPIRED`. O token próprio vai no secret `ASAAS_CHECKOUT_WEBHOOK_TOKEN` do Worker web. O webhook do Base44 é independente.
-- Ative `ENABLE_PUBLIC_CHECKOUT` no comercial e depois no web, após homologar Pix e cartão parcelado e verificar a entrega autenticada dos quatro eventos. Em uma pausa, desligue a criação no web primeiro e mantenha a recepção de eventos. Os checkouts assistidos usam flags próprias.
-- A vaga de um link emitido só é liberada por cancelamento ou expiração confirmados pelo Asaas. Sessões sem link são liberadas após o prazo pelo consumidor. Antes de liberar uma reserva de link emitido por intervenção operacional, confira o status da sessão e das cobranças no Asaas. Use a coluna `provider_id` em `public_checkout_sessions` para correlacionar a venda. Pagamento após liberação ou valor divergente exige revisão humana. Estornos de compras diretas são tratados no Asaas e precisam de conciliação manual da vaga.
+- Em **Recuperação**, o CRM lista a edição, a etapa interrompida e o estado do pagamento após uma hora sem atividade. Compras confirmadas saem da fila.
+- **Abrir WhatsApp** revalida a permissão, o opt-out e o estado antes de abrir a conversa. A equipe decide se envia a mensagem. O endereço de retomada usa o link existente se ainda estiver válido ou a página da edição se for preciso recomeçar.
+- Quando um checkout está em análise financeira, a equipe pode consultar o estado na ficha antes de orientar o cliente.
+
+## Configuração e verificação
+
+- Ative `ENABLE_PUBLIC_CHECKOUT` no ambiente autorizado. Configure `BILLING_ENCRYPTION_KEY` no Worker web e no consumidor de eventos. O consumidor usa a chave Asaas do ambiente para vincular o cadastro e abrir o checkout.
+- Cadastre um webhook exclusivo em `/api/webhooks/asaas/checkout` para `CHECKOUT_CREATED`, `CHECKOUT_PAID`, `CHECKOUT_CANCELED` e `CHECKOUT_EXPIRED`. Configure o token `ASAAS_CHECKOUT_WEBHOOK_TOKEN` no Worker web.
+- Execute `npm run test:workers -- tests/workers/public-checkout.test.ts` para verificar persistência, retomada, deduplicação, cancelamento, confirmação e fila.
+- Execute `npx playwright test tests/visual/public-checkout.spec.ts` para verificar a jornada no navegador. Para a demonstração, defina `FAMTOUR_GIF_FRAMES` com o diretório onde o Playwright deve salvar os quadros.

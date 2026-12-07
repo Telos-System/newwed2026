@@ -1,8 +1,10 @@
 # Status de execução
 
-Atualizado em 2026-12-04.
+Atualizado em 2026-12-07.
 
 ## Objetivo ativo
+
+Onda 61 (D-078/CP-61). Checkout do Famtour com captura no CRM e fila manual publicado em produção em 07/12/2026. Migration 0024 aplicada. Validação do Asaas Sandbox aguarda chave ativa.
 
 Onda 60 (D-077/CP-60). Edição dentro das landing pages públicas, com atualização ao vivo e confirmação antes de publicar.
 
@@ -13,7 +15,7 @@ Ondas 45 a 58. Ajustes públicos da Home e das páginas de projeto, checkout pú
 Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato e orientação do usuário. Branch `codex/wave-44-ebook-mobile`, base `38de100`; somente CSS mobile e testes de dimensão/horizontal. Nove cenários dedicados aprovados; gate completo em andamento. Contato avisado, mensagem lida às 12:39. Produção segue na onda 43/PR 28, web `1c0778f4-c58d-4e61-87e8-e8b2864be570`; abertura imediata preservada. Cópia de trabalho em `/Users/victorcorreia/.codex/recovery/newwed41-20261105`.
 
 - Texto e vendas completos; anexos, agenda, grupos e LID fora desta versão.
-- Usuário autorizou publicação de produção (D-053); revalidação local permanece Sandbox. Chave Asaas de produção armazenada e validada em CP-37; checkout remoto fica desligado até concluir webhook e aceite.
+- Chave Asaas de produção armazenada e validada em CP-37. Checkout remoto habilitado. Revalidação local usa Asaas Sandbox.
 - Não contratar capacidade paga sem orçamento aprovado; não liberar mensagens, cobranças ou e-mails antigos ao ativar consumidor.
 - O usuário autorizou usar `atendimento` no localhost e importar o histórico UAZAPI desta linha. D-047 autorizou o callback local; D-053 autoriza a publicação e a devolução do callback para produção.
 - Em 26/10 o usuário autorizou zerar todas as conversas de produção: limpeza concluída em CP-36/D-056, com backup cifrado. Diagnóstico de mensagem não recebida aguarda destino/horário; não repetir a limpeza ou fabricar recebimento.
@@ -22,7 +24,7 @@ Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato 
 
 - Ondas 0–16: funcionalidades e publicações em CP-00 a CP-16.
 - Ondas 17–20: parser de conexão, renovação explícita de QR, fim do polling conectado e recuperação de histórico; CP-17 a CP-20.
-- Migrations remotas até 0023. Produção usa D1 `2263d378-59c9-4e5a-8d9b-a6e0140767dd`.
+- Migrations em produção até 0024. Produção usa D1 `2263d378-59c9-4e5a-8d9b-a6e0140767dd`.
 - Conta Cloudflare New Wed: `41245f76790f4922487ec395c9e3bcec`, perfil Wrangler `newwed-production`.
 
 ## Ondas 21–25 concluídas

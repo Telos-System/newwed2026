@@ -23,8 +23,8 @@ export function removeTurnstile(element:HTMLElement|null) {
 }
 export async function getTurnstileToken(element:HTMLElement|null,action:"public_lead"|"public_checkout"="public_lead"):Promise<string|undefined> {
  const response=await fetch('/api/public/config');if(!response.ok)throw new Error('Não foi possível iniciar a verificação.');
- const config=await response.json() as {turnstileSiteKey?:string;leadSubmissionEnabled:boolean;publicCheckoutEnabled?:boolean};
- if(action==='public_checkout'&&!config.publicCheckoutEnabled)throw new Error('O pagamento está temporariamente indisponível. Fale com a equipe New Wed.');
+ const config=await response.json() as {turnstileSiteKey?:string;leadSubmissionEnabled:boolean;publicCheckoutEnabled?:boolean;checkoutContactEnabled?:boolean};
+ if(action==='public_checkout'&&!(config.checkoutContactEnabled??config.publicCheckoutEnabled))throw new Error('O pagamento está temporariamente indisponível. Fale com a equipe New Wed.');
  if(action==='public_lead'&&!config.leadSubmissionEnabled)throw new Error('As inscrições estão temporariamente indisponíveis.');
  if(!config.turnstileSiteKey)return undefined;
  if(!element)throw new Error('A verificação de segurança não iniciou. Atualize a página.');await loadScript();

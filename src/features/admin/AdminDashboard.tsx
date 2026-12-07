@@ -7,6 +7,8 @@ import {validBillingDocument} from '@/features/billing/billing-document';
 import {messageDelivery} from './message-delivery';
 import { AdminAgents } from "@/features/admin/AdminAgents";
 import { AdminWhatsApp } from "@/features/admin/AdminWhatsApp";
+import { AdminFamtourRecovery } from "@/features/admin/AdminFamtourRecovery";
+import { famtourCheckoutStage } from "@/features/famtour/lib/checkout-recovery";
 import { AdminInbox } from "@/features/admin/AdminInbox";
 import { AdminNotifications } from "@/features/admin/AdminNotifications";
 import { AdminReports } from "@/features/admin/AdminReports";
@@ -16,7 +18,7 @@ import { canManuallyTransition } from "@/features/pipeline/model";
 const stages = ["NOVO","EM_ATENDIMENTO","QUALIFICADO","CHECKOUT_ENVIADO","AGUARDANDO_PAGAMENTO","PAGO","NUTRICAO","PERDIDO","CANCELADO"] as const;
 type Stage = typeof stages[number];
 type Lead = { id:string;name:string;email:string;phone:string;company?:string;city_state?:string;stage:Stage;edition_id?:string;edition_name?:string;assignee_id?:string;assignee_name?:string;origin?:string;next_task_due?:string;created_at:string };
-type Detail = { lead: Record<string, unknown>; answers: Array<Record<string, unknown>>; history: Array<Record<string, unknown>>; activities: Array<Record<string, unknown>>; conversations: Array<Record<string, unknown>>; checkouts: Array<Record<string, unknown>> };
+type Detail = { lead: Record<string, unknown>; answers: Array<Record<string, unknown>>; history: Array<Record<string, unknown>>; activities: Array<Record<string, unknown>>; conversations: Array<Record<string, unknown>>; checkouts: Array<Record<string, unknown>>; famtourCheckouts?: Array<Record<string, unknown>> };
 
 
 function stageLabel(stage: string) { return stage.replaceAll("_", " "); }
@@ -33,7 +35,7 @@ export function AdminDashboard({ userName,canManageWhatsApp = false,canEditLandi
   const [leads,setLeads] = useState<Lead[]>([]);
   const [query,setQuery] = useState("");
   const [view,setView] = useState<"kanban"|"list">("kanban");
-  const [workspace,setWorkspace] = useState<"pipeline"|"inbox"|"reports"|"whatsapp"|"agents">("pipeline");
+  const [workspace,setWorkspace] = useState<"pipeline"|"inbox"|"reports"|"whatsapp"|"agents"|"recovery">("pipeline");
   const [selected,setSelected] = useState<Detail|null>(null);
   const [users,setUsers] = useState<Array<{id:string;name:string}>>([]);
   const [editions,setEditions] = useState<Array<{id:string;name?:string;destination?:string}>>([]);
@@ -91,6 +93,7 @@ export function AdminDashboard({ userName,canManageWhatsApp = false,canEditLandi
         <div><div className="serif text-xl tracking-[0.18em]">NEW WED</div><div className="mt-1 text-[9px] uppercase tracking-[0.22em] text-white/45">Comercial</div></div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setWorkspace("pipeline")} disabled={!clientReady} aria-label="Pipeline" className={`flex items-center gap-2 px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "pipeline" ? "bg-white text-[#191010]" : "text-white/65"}`}><Columns3 size={16}/> Pipeline</button>
+          <button onClick={() => setWorkspace("recovery")} disabled={!clientReady} className={`flex items-center gap-2 px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "recovery" ? "bg-white text-[#191010]" : "text-white/65"}`}>Recuperação</button>
           <button onClick={() => setWorkspace("inbox")} disabled={!clientReady} aria-label="Inbox" className={`flex items-center gap-2 px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "inbox" ? "bg-white text-[#191010]" : "text-white/65"}`}><MessageSquare size={16}/> Inbox</button>
           <button onClick={() => setWorkspace("reports")} disabled={!clientReady} aria-label="Relatórios" className={`flex items-center gap-2 px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "reports" ? "bg-white text-[#191010]" : "text-white/65"}`}><BarChart3 size={16}/> Relatórios</button>
           {canManageWhatsApp && <button onClick={() => setWorkspace("agents")} aria-label="Atendentes" disabled={!clientReady} className={`px-3 py-2 text-[9px] uppercase tracking-[0.12em] ${workspace === "agents" ? "bg-white text-[#191010]" : "text-white/65"}`}>Atendentes</button>}
@@ -103,7 +106,7 @@ export function AdminDashboard({ userName,canManageWhatsApp = false,canEditLandi
         </div>
       </div>
     </header>
-    {workspace === "agents" ? <AdminAgents/> : workspace === "whatsapp" ? <AdminWhatsApp/> : workspace === "inbox" ? <AdminInbox/> : workspace === "reports" ? <AdminReports/> : <section className="mx-auto max-w-[1600px] px-5 py-7 md:px-8">
+    {workspace === "agents" ? <AdminAgents/> : workspace === "whatsapp" ? <AdminWhatsApp/> : workspace === "inbox" ? <AdminInbox/> : workspace === "reports" ? <AdminReports/> : workspace === "recovery" ? <AdminFamtourRecovery onOpenLead={openLead}/> : <section className="mx-auto max-w-[1600px] px-5 py-7 md:px-8">
       <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div><p className="text-[9px] uppercase tracking-[0.24em] text-[#2E8E8E]">Pipeline</p><h1 className="serif mt-2 text-4xl font-light md:text-5xl">Relacionamentos em movimento.</h1></div>
         <label className="flex min-w-72 items-center gap-3 border-b border-black/20 py-2"><Search size={16} className="text-black/40"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar nome, e-mail ou telefone" className="w-full bg-transparent text-sm outline-none"/></label>
@@ -117,7 +120,7 @@ export function AdminDashboard({ userName,canManageWhatsApp = false,canEditLandi
         </section>)}</div> :
         <div className="overflow-x-auto border border-black/10 bg-white"><table className="w-full min-w-[760px] text-left text-sm"><thead className="border-b border-black/10 text-[9px] uppercase tracking-[0.18em] text-black/45"><tr><th className="p-4">Lead</th><th className="p-4">Empresa</th><th className="p-4">Edição</th><th className="p-4">Etapa</th><th className="p-4">Entrada</th></tr></thead><tbody>{leads.map((lead) => <tr key={lead.id} onClick={() => openLead(lead.id)} className="cursor-pointer border-b border-black/5 hover:bg-[#F7F4EE]"><td className="p-4"><b className="font-medium">{lead.name}</b><div className="text-xs text-black/45">{lead.email}</div></td><td className="p-4">{lead.company || "—"}</td><td className="p-4">{lead.edition_name || "—"}</td><td className="p-4 text-xs uppercase">{stageLabel(lead.stage)}</td><td className="p-4">{new Date(lead.created_at).toLocaleDateString("pt-BR")}</td></tr>)}</tbody></table></div>}
     </section>}
-    {workspace === "pipeline" && selected && <DetailPanel detail={selected} onClose={() => setSelected(null)} onTransition={transition} onRefresh={refreshSelected}/>}
+    {(workspace === "pipeline" || workspace === "recovery") && selected && <DetailPanel detail={selected} onClose={() => setSelected(null)} onTransition={transition} onRefresh={refreshSelected}/>}
   </main>;
 }
 
@@ -185,6 +188,9 @@ function DetailPanel({detail,onClose,onTransition,onRefresh}:{detail:Detail;onCl
         <Timeline title="Timeline" rows={detail.history} primary="to_stage" secondary="reason"/>
         <TaskTimeline rows={detail.activities} onComplete={completeTask}/>
         <Timeline title="Conversas" rows={detail.conversations} primary="channel" secondary="external_id"/>
+        {!!detail.famtourCheckouts?.length && <Timeline title="Checkout público do Famtour"
+          rows={detail.famtourCheckouts.map(row=>({...row,stage:famtourCheckoutStage(String(row.step),row.status ? String(row.status) : null)}))}
+          primary="edition_name" secondary="stage"/>}
         <CheckoutTimeline rows={detail.checkouts} onRefresh={onRefresh}/ >
         <Timeline title="Respostas da qualificação" rows={detail.answers.map((row) => ({...row,answers_json:prettyJson(row.answers_json)}))} primary="answers_json"/>
       </div>
