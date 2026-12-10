@@ -4,7 +4,7 @@ Atualizado em: 2026-12-10.
 
 ## Objetivo ativo
 
-Onda 59 (D-073/CP-59, Issue #44): automação de aviso de novo lead no WhatsApp (Cindy e grupo) para `/api/public/leads` e `/api/public/ebook`, em `codex/wave-59-lead-whatsapp-alert`. Migration aditiva `0023_lead_whatsapp_alerts.sql` apenas local; `ENABLE_LEAD_ALERT=false` por padrão; sem deploy ou envio real.
+Onda 59 (D-073/CP-59, Issue #44): automação de aviso de novo lead no WhatsApp para `/api/public/leads` e `/api/public/ebook`, em `codex/wave-59-lead-whatsapp-alert`. Usuário autorizou ativação em produção somente para Cindy pela linha `atendimento` (`ENABLE_LEAD_ALERT=true` em prod); migration `0023`, secrets e deploy aguardam login Wrangler na conta New Wed.
 
 - Ondas 51–55 (D-068 a D-072 / CP-51 a CP-55): carrossel de Destinos, marcas oficiais, capas 2022–2026, Pix à vista e cartão 12x, mosaico/vídeo 2026 e compra direta publicados/consolidados em `main` (`ff8de91`).
 - Ondas 44–50 (CP-44 a CP-50): popup de e-book mobile, checkout público Asaas e ajustes institucionais registrados nos checkpoints.
@@ -140,7 +140,7 @@ Onda 59 (D-073/CP-59, Issue #44): automação de aviso de novo lead no WhatsApp 
 
 ## Bloqueios externos
 
-- Issue #44 (avisos de lead no WhatsApp): pendente confirmação com Paulo da linha UAZAPI remetente (`LEAD_ALERT_LINE_ID`, ex.: `atendimento`), do JID do grupo (`@g.us`) para `LEAD_ALERT_RECIPIENTS` e autorização para aplicar migration `0023` + deploy + ativação de `ENABLE_LEAD_ALERT`.
+- Issue #44 (avisos de lead no WhatsApp): sessão Wrangler local expirada — aguardando `npx wrangler login` na conta New Wed (`41245f76790f4922487ec395c9e3bcec`) para aplicar migration `0023`, gravar secrets da Cindy (`atendimento`) e publicar `web` + `events`. Grupo (`@g.us`) pendente de confirmação com Paulo (entra depois só atualizando o secret).
 - Asaas produção: chave validada em CP-37; webhook e aceite financeiro remoto pendentes. Checkout/confirmação/e-mail desligados; domínio de e-mail pendente.
 - Sem linha de teste separada configurada em homologação; nunca usar a linha ativa para fixtures.
 - Vídeo final não fornecido; imagem atual preservada.

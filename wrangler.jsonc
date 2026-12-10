@@ -208,7 +208,7 @@
         "ENABLE_CHECKOUT": "false",
         "ENABLE_CONFIRMATION": "false",
         "ENABLE_EMAIL": "false",
-        "ENABLE_LEAD_ALERT": "false",
+        "ENABLE_LEAD_ALERT": "true",
         "TURNSTILE_HOSTNAMES": "newwed.com.br,www.newwed.com.br",
         "CHECKOUT_CHANNEL": "uazapi",
         "CLOUDFLARE_ACCOUNT_ID": "41245f76790f4922487ec395c9e3bcec",
