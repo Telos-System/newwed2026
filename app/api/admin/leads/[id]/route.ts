@@ -8,7 +8,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   try {
     await requireAccessUser(request);
     const { id } = await params;
-    const lead = await env.DB.prepare("SELECT l.*,e.name AS edition_name FROM leads l LEFT JOIN editions e ON e.id=l.edition_id WHERE l.id=?").bind(id).first();
+    const lead = await env.DB.prepare(`SELECT l.*,e.name AS edition_name,
+      coalesce(
+        (SELECT la.utm_source FROM lead_attribution la WHERE la.lead_id=l.id AND la.touch_type='LAST'),
+        CASE WHEN l.source_system='ebook' THEN 'ebook-noronha' ELSE 'formulario' END
+      ) AS origin,
+      CASE
+        WHEN l.source_system = 'platform'
+          OR l.edition_id IS NOT NULL
+          OR l.stage IN ('QUALIFICADO','CHECKOUT_ENVIADO','AGUARDANDO_PAGAMENTO','PAGO')
+          OR EXISTS (SELECT 1 FROM lead_answers ans WHERE ans.lead_id=l.id AND ans.id NOT LIKE 'ebook:%')
+        THEN 'QUENTE'
+        ELSE 'FRIO'
+      END AS temperature
+      FROM leads l LEFT JOIN editions e ON e.id=l.edition_id WHERE l.id=?`).bind(id).first();
     if (!lead) throw new HttpError(404, "LEAD_NOT_FOUND", "Lead não encontrado.");
     const [answers, history, activities, conversations, checkouts, leadAlerts] = await Promise.all([
       env.DB.prepare("SELECT * FROM lead_answers WHERE lead_id=? ORDER BY created_at DESC").bind(id).all(),

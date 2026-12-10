@@ -4,7 +4,9 @@ Atualizado em: 2026-12-10.
 
 ## Objetivo ativo
 
-Onda 59 (D-073/CP-59, Issue #44): automação de aviso de novo lead no WhatsApp para `/api/public/leads` e `/api/public/ebook`, em `codex/wave-59-lead-whatsapp-alert`. Usuário autorizou ativação em produção somente para Cindy pela linha `atendimento` (`ENABLE_LEAD_ALERT=true` em prod); migration `0023`, secrets e deploy aguardam login Wrangler na conta New Wed.
+Onda 60 (D-074/CP-60): retirada do popup/atalho de e-book de `/` e `/destinos`, e-book inline apenas em `/destinos/inscricao/famtour-noronha-maio-2027`, página dedicada `/destinos/formulario` (com redirects `/formulario` e `/aplicar`), Instagram da página principal atualizado para `https://www.instagram.com/cindy.newwed/` e CRM com data de entrada no card (desktop/mobile), separação Quente/Frio, origem real e respostas de qualificação legíveis. Branch `codex/wave-60-destinos-form-crm`; sem migration.
+
+Onda 59 (D-073/CP-59, Issue #44): automação de aviso de novo lead no WhatsApp (`/api/public/leads` e `/api/public/ebook`) integrada em `main` (`f6b6398`) com `ENABLE_LEAD_ALERT=true` em produção e migration `0023`. Aguarda configuração dos secrets da Cindy (`LEAD_ALERT_LINE_ID=atendimento` e `LEAD_ALERT_RECIPIENTS`) no Worker `new-wed-platform-events`.
 
 - Ondas 51–55 (D-068 a D-072 / CP-51 a CP-55): carrossel de Destinos, marcas oficiais, capas 2022–2026, Pix à vista e cartão 12x, mosaico/vídeo 2026 e compra direta publicados/consolidados em `main` (`ff8de91`).
 - Ondas 44–50 (CP-44 a CP-50): popup de e-book mobile, checkout público Asaas e ajustes institucionais registrados nos checkpoints.

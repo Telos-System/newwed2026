@@ -13,18 +13,15 @@ const pixelThreshold = portableComparison ? 0.12 : 0;
 const maxDiffPixelRatio = portableComparison ? 0.025 : 0;
 const maxBlockMeanError = portableComparison ? 0.008 : 0;
 
-// A paridade confere a landing após dispensar o popup pela UI.
-// ebook.spec.ts confere a abertura automática e o formulário.
-async function dismissPopup(page: Page) {
-  const popup = page.getByRole('dialog',{name:'Noronha além do cenário'});
-  await expect(popup).toBeVisible();
-  await popup.getByRole('button',{name:'Fechar popup',exact:true}).click();
-  await expect(popup).not.toBeVisible();
+// A landing /destinos não exibe mais popup automático de e-book (movido para a página de Noronha).
+async function assertNoEbookPopup(page: Page) {
+  await expect(page.getByRole('dialog',{name:'Noronha além do cenário'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'E-book gratuito',exact:true})).toHaveCount(0);
 }
 
 async function visit(page: Page, url: string, options?: Parameters<Page['goto']>[1]) {
   const response = await page.goto(url, options);
-  if (new URL(page.url()).pathname === '/destinos') await dismissPopup(page);
+  if (new URL(page.url()).pathname === '/destinos') await assertNoEbookPopup(page);
   return response;
 }
 
@@ -157,14 +154,14 @@ for (const [viewportName,width,height] of viewports) {
       await visit(page,`${siteOrigin}/`);
       await page.locator(`#${id}`).getByRole("link").click();
       await expect(page).toHaveURL(`${siteOrigin}${route}`);
-      if (route === '/destinos') await dismissPopup(page);
+      if (route === '/destinos') await assertNoEbookPopup(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await visit(page,`${siteOrigin}/`);
       if (viewportName === "mobile") await page.locator(".nw-mobile-menu summary").click();
       const menu = page.getByRole("navigation", { name: viewportName === "mobile" ? "Navegação principal mobile" : "Navegação principal", exact: true });
       await menu.locator(`a[href="${route}"]`).click();
       await expect(page).toHaveURL(`${siteOrigin}${route}`);
-      if (route === '/destinos') await dismissPopup(page);
+      if (route === '/destinos') await assertNoEbookPopup(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }
     for (const section of ["sobre", "contato"]) {
@@ -267,7 +264,7 @@ for (const [viewportName,width,height] of viewports) {
         await page.getByRole("banner").getByRole("link", { name: "Voltar para edições abertas" }).click();
       }
       await expect(page).toHaveURL(`${siteOrigin}/destinos#famtours`);
-      await dismissPopup(page);
+      await assertNoEbookPopup(page);
       await expect(page.locator(".famtour-landing #famtours")).toBeInViewport();
     }
   });

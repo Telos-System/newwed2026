@@ -1,6 +1,7 @@
 import { Plane } from "lucide-react";
 import {famtourInformation} from '@/content/famtour-information';
 import { FamtourCheckoutButton,FamtourCheckoutReturn } from "./components/FamtourCheckout";
+import { NoronhaEbookSection } from "./components/NoronhaEbookSection";
 import {
   formatCurrency,
   type FamtourEdition,
@@ -14,7 +15,8 @@ type PageProps = {
 };
 
 export function InscricaoPage({ edition,checkoutId }: PageProps) {
-  const interestHref = `/destinos?edicao=${encodeURIComponent(edition.slug)}&origem=inscricao#form`;
+  const interestHref = `/destinos/formulario?edicao=${encodeURIComponent(edition.slug)}&origem=inscricao`;
+  const hasNoronhaEbook = edition.slug === "famtour-noronha-maio-2027";
 
   const flights = [
     { label: "Ida", date: edition.dataInicio, ...edition.voos.ida },
@@ -166,6 +168,8 @@ export function InscricaoPage({ edition,checkoutId }: PageProps) {
             </div>
           </div>
         </section>
+
+        {hasNoronhaEbook && <NoronhaEbookSection />}
 
         <section className="border-t border-black/10 bg-[#F7F4EE] px-6 py-14 md:px-10 md:py-16">
           <div className="mx-auto max-w-4xl">

@@ -39,8 +39,8 @@ export async function POST(request: Request) {
     const captureKey = await sha256(`${destinosEbook.id}|${dedupeKey}`);
     const now = new Date().toISOString();
     const leadId = crypto.randomUUID();
-    const source = 'ebook-destinos';
-    const landingUrl = `${requestOrigin}/destinos`;
+    const source = 'ebook-noronha';
+    const landingUrl = `${requestOrigin}/destinos/inscricao/famtour-noronha-maio-2027`;
     const responseBody = {accepted: true, downloadUrl: destinosEbook.downloadUrl};
     // A captura não altera cadastro/edição/etapa de um lead existente.
     // As chaves determinísticas impedem duplicação até em requisições simultâneas.

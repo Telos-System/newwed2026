@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const origin = process.env.VISUAL_BASE_URL ?? "http://localhost:4173";
 const profiles = [
-  ["/", "new_wed"],
+  ["/", "cindy.newwed"],
   ["/feira", "new_wed_feira"],
   ["/guia", "new_wed_guianordeste"],
   ["/workshop", "new_wed_workshop"],
@@ -16,7 +16,7 @@ for (const width of [320, 390, 768, 1440]) {
     for (const [path, profile] of profiles) {
       await page.goto(origin + path, { waitUntil: "networkidle" });
       if (path === "/destinos") {
-        await page.getByRole("button", { name: "Fechar popup", exact: true }).click();
+        await expect(page.getByRole("dialog", { name: "Noronha além do cenário" })).toHaveCount(0);
       }
       const header = page.locator(".nw-header");
       const social = header.getByRole("link", { name: /Instagram New Wed/ });
@@ -61,6 +61,7 @@ test("Home mostra a Feira de 2026 em marsala e marcas parceiras brancas", async 
   }
   await expect(page.getByRole("img", { name: "Governo de Pernambuco", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Conheça New Wed Feira Tendência", exact: true })).toHaveAttribute("href", "/feira");
+  await expect(page.locator("#contato a.nw-social")).toHaveAttribute("href", "https://www.instagram.com/cindy.newwed/");
 });
 
 test("Feira e Guia exibem a marca própria acima do título", async ({ page }) => {
@@ -83,7 +84,7 @@ test("Carrossel de Destinos exibe as dez fotos e funciona a 320px", async ({ pag
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(origin + "/destinos");
-  await page.getByRole("button", { name: "Fechar popup", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Noronha além do cenário" })).toHaveCount(0);
   const carousel = page.getByRole("region", { name: "Fotos do FAMTOUR" });
   const next = carousel.getByRole("button", { name: "Próxima foto" });
   const activePhoto = carousel.getByRole("img");
