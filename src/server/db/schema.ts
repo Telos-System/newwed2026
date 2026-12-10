@@ -446,3 +446,31 @@ export const conversationProductMemory=sqliteTable('conversation_product_memory'
  focusJson:text('focus_json').notNull(),lastMessageAt:text('last_message_at').notNull(),lastMessageId:text('last_message_id').notNull(),
  revision:integer('revision').notNull().default(1),updatedAt:text('updated_at').notNull(),
 });
+
+export const leadAlertDeliveries = sqliteTable("lead_alert_deliveries", {
+  id: text("id").primaryKey(),
+  outboxEventId: text("outbox_event_id").notNull().unique().references(() => outboxEvents.id),
+  leadId: text("lead_id").notNull().references(() => leads.id),
+  submissionId: text("submission_id").notNull(),
+  source: text("source").notNull(),
+  recipientKey: text("recipient_key").notNull(),
+  recipientKind: text("recipient_kind").notNull(),
+  recipientLabel: text("recipient_label").notNull(),
+  recipientTarget: text("recipient_target").notNull(),
+  whatsappInstanceId: text("whatsapp_instance_id").notNull(),
+  status: text("status").notNull().default("PENDING"),
+  providerMessageId: text("provider_message_id"),
+  attempts: integer("attempts").notNull().default(0),
+  lastErrorCode: text("last_error_code"),
+  lastError: text("last_error"),
+  sendStartedAt: text("send_started_at"),
+  sentAt: text("sent_at"),
+  failedAt: text("failed_at"),
+  requestId: text("request_id"),
+  ...timestamps,
+}, (table) => [
+  uniqueIndex("lead_alert_submission_recipient_uidx").on(table.submissionId, table.recipientKey),
+  index("lead_alert_lead_idx").on(table.leadId, table.createdAt),
+  index("lead_alert_status_idx").on(table.status, table.updatedAt),
+  index("lead_alert_sending_lease_idx").on(sql`coalesce(${table.sendStartedAt},${table.createdAt})`).where(sql`${table.status}='SENDING'`),
+]);

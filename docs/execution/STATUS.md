@@ -1,22 +1,13 @@
 # Status de execução
 
-Atualizado em: 2026-11-09.
+Atualizado em: 2026-12-10.
 
 ## Objetivo ativo
 
-Onda 55 (D-072/CP-55): dez fotos no carrossel de Destinos, tipografia compartilhada na abertura e marcas oficiais nas páginas da Feira e do Guia.
+Onda 59 (D-073/CP-59, Issue #44): automação de aviso de novo lead no WhatsApp (Cindy e grupo) para `/api/public/leads` e `/api/public/ebook`, em `codex/wave-59-lead-whatsapp-alert`. Migration aditiva `0023_lead_whatsapp_alerts.sql` apenas local; `ENABLE_LEAD_ALERT=false` por padrão; sem deploy ou envio real.
 
-Onda 54 (D-071/CP-54): foto de 2026 e marca em negativo na Home, capas de 2022 a 2025, duas revistas no Guia e menu institucional em Destinos.
-
-Onda 53 (D-070/CP-53): Pix à vista e cartão em até 12x com seleção antes do Asaas. Repasse confirmado no simulador da conta para as quatro edições.
-
-Onda 52 (D-069/CP-52): mosaico do acervo da Feira restaurado e vídeo de 2026 validado no canal oficial. A capa nova e o vídeo de 2027 dependem do envio da equipe.
-
-Onda 51 (D-068/CP-51): referência visual original da Feira recuperada, compra direta visível nos cards e nas páginas das quatro edições e cotação Azul identificada como previsão. A Onda 50 publicou o checkout público após homologar Pix e cartão em 12x no Sandbox. Os ajustes anteriores de parceiros e Instagram da Onda 47 estão em CP-47.
-
-Onda 45 (CP-45/D-065): ajustes públicos da Home, Feira, Destinos e pré-inscrição. PDF final, envio por e-mail, checkout público, checkout do Guia Profissional e parte do acervo histórico continuam pendentes de material ou integração confirmados.
-
-Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato e orientação do usuário. Branch `codex/wave-44-ebook-mobile`, base `38de100`; somente CSS mobile e testes de dimensão/horizontal. Nove cenários dedicados aprovados; gate completo em andamento. Contato avisado, mensagem lida às 12:39. Produção segue na onda 43/PR 28, web `1c0778f4-c58d-4e61-87e8-e8b2864be570`; abertura imediata preservada. Cópia de trabalho em `/Users/victorcorreia/.codex/recovery/newwed41-20261105`.
+- Ondas 51–55 (D-068 a D-072 / CP-51 a CP-55): carrossel de Destinos, marcas oficiais, capas 2022–2026, Pix à vista e cartão 12x, mosaico/vídeo 2026 e compra direta publicados/consolidados em `main` (`ff8de91`).
+- Ondas 44–50 (CP-44 a CP-50): popup de e-book mobile, checkout público Asaas e ajustes institucionais registrados nos checkpoints.
 
 - Texto e vendas completos; anexos, agenda, grupos e LID fora desta versão.
 - Usuário autorizou publicação de produção (D-053); revalidação local permanece Sandbox. Chave Asaas de produção armazenada e validada em CP-37; checkout remoto fica desligado até concluir webhook e aceite.
@@ -149,6 +140,7 @@ Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato 
 
 ## Bloqueios externos
 
+- Issue #44 (avisos de lead no WhatsApp): pendente confirmação com Paulo da linha UAZAPI remetente (`LEAD_ALERT_LINE_ID`, ex.: `atendimento`), do JID do grupo (`@g.us`) para `LEAD_ALERT_RECIPIENTS` e autorização para aplicar migration `0023` + deploy + ativação de `ENABLE_LEAD_ALERT`.
 - Asaas produção: chave validada em CP-37; webhook e aceite financeiro remoto pendentes. Checkout/confirmação/e-mail desligados; domínio de e-mail pendente.
 - Sem linha de teste separada configurada em homologação; nunca usar a linha ativa para fixtures.
 - Vídeo final não fornecido; imagem atual preservada.

@@ -1,4 +1,5 @@
 import {requireCapability} from "@/server/capabilities";
+import {safePublicOrigin} from "@/server/lead-alerts";
 import {publishOutbox} from "@/server/outbox";
 import { env } from "cloudflare:workers";
 import { publicLeadSchema } from "@/features/leads/schemas";
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
     const responseBody: StoredResponse = { leadId, stage: "NOVO", duplicated: Boolean(existing) };
     const utm = input.utm;
 
+    const crmOrigin = safePublicOrigin(new URL(request.url).origin) ?? undefined;
+    const submittedPayload = { leadId, editionId: edition.id, submissionId: answerId, source: "famtour" as const, submittedAt: now, crmOrigin, requestId };
     const statements = [
       env.DB.prepare(`INSERT INTO leads
         (id,name,email,normalized_email,phone,normalized_phone,instagram,company,city_state,edition_id,stage,consent_version,consent_at,source_system,external_id,dedupe_key,request_id,created_at,updated_at)
@@ -60,7 +63,7 @@ export async function POST(request: Request) {
         VALUES (?,?,'LAST',?,?,?,?,?,?,?,?) ON CONFLICT(lead_id,touch_type) DO UPDATE SET landing_url=excluded.landing_url,referrer=excluded.referrer,utm_source=excluded.utm_source,utm_medium=excluded.utm_medium,utm_campaign=excluded.utm_campaign,utm_content=excluded.utm_content,utm_term=excluded.utm_term,created_at=excluded.created_at`)
         .bind(lastAttributionId,leadId,input.landingUrl,input.referrer ?? null,utm.utm_source ?? null,utm.utm_medium ?? null,utm.utm_campaign ?? null,utm.utm_content ?? null,utm.utm_term ?? null,now),
       env.DB.prepare("INSERT INTO outbox_events (id,type,aggregate_id,payload_json,attempts,request_id,created_at) VALUES (?,'lead.submitted',?,?,0,?,?)")
-        .bind(outboxId,leadId,JSON.stringify({ leadId, editionId: edition.id,requestId }),requestId,now),
+        .bind(outboxId,leadId,JSON.stringify(submittedPayload),requestId,now),
       env.DB.prepare("INSERT INTO idempotency_keys (key,scope,resource_id,response_json,created_at) VALUES (?,'public_lead',?,?,?) ON CONFLICT(key) DO NOTHING")
         .bind(idempotencyKey,leadId,JSON.stringify(responseBody),now),
     ];
@@ -69,7 +72,7 @@ export async function POST(request: Request) {
     }
     await env.DB.batch(statements);
 
-    await publishOutbox(env,{id:outboxId,type:"lead.submitted",leadId,requestId});
+    await publishOutbox(env,{id:outboxId,type:"lead.submitted",...submittedPayload});
 
     return responseWithRequestId(json(responseBody, { status: existing ? 200 : 201 }),requestId);
   } catch (error) {

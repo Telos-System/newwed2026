@@ -57,7 +57,11 @@ export function AdminDashboard({ userName,canManageWhatsApp = false }: { userNam
   useEffect(()=>{Promise.all([api<{users:Array<{id:string;name:string}>}>("/api/admin/users"),api<{editions:Array<{id:string;name?:string;destination?:string}>}>("/api/catalog/editions")]).then(([people,catalog])=>{setUsers(people.users);setEditions(Array.from(new Map(catalog.editions.map((edition)=>[edition.id,edition])).values()));}).catch(()=>undefined);},[]);
 
   const grouped = useMemo(() => Object.fromEntries(stages.map((stage) => [stage,leads.filter((lead) => lead.stage === stage)])) as Record<Stage,Lead[]>,[leads]);
-  const openLead = async (id: string) => { try { setSelected(await api<Detail>(`/api/admin/leads/${id}`)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Erro"); } };
+  const openLead = useCallback(async (id: string) => { try { setSelected(await api<Detail>(`/api/admin/leads/${id}`)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Erro"); } },[]);
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("lead")?.trim();
+    if (requested && /^[a-f0-9-]{8,64}$/i.test(requested)) void openLead(requested);
+  },[openLead]);
   const refreshSelected = async () => { if (selected) setSelected(await api<Detail>(`/api/admin/leads/${selected.lead.id}`)); };
   const transition = async (stage: Stage) => {
     if (!selected) return;

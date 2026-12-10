@@ -109,6 +109,8 @@ export async function sendUazapiText(env: UazapiEnv,lineId: string,phone: string
 
 export function localRecipientAllowed(env:RuntimeSecrets & {ENVIRONMENT?:string},phone:string) {
  if(env.ENVIRONMENT!=="development"||env.LOCAL_TEST_MODE!=="true")return true;
- const allowed=String(env.LOCAL_WHATSAPP_ALLOWED_RECIPIENTS??"").split(",").map(value=>value.replace(/\D/g,""));
- const normalized=phone.replace(/\D/g,"");return /^\d{10,15}$/.test(normalized)&&allowed.some(phone=>sameWhatsAppRecipient(phone,`${normalized}@s.whatsapp.net`));
+ const entries=String(env.LOCAL_WHATSAPP_ALLOWED_RECIPIENTS??"").split(",").map(value=>value.trim()).filter(Boolean);
+ if(/^\d{5,30}(?:-\d{1,15})?@g\.us$/.test(phone.trim()))return entries.includes(phone.trim());
+ const allowed=entries.filter(value=>!value.includes("@")).map(value=>value.replace(/\D/g,""));
+ const normalized=phone.replace(/\D/g,"");return /^\d{10,15}$/.test(normalized)&&allowed.some(item=>sameWhatsAppRecipient(item,`${normalized}@s.whatsapp.net`));
 }

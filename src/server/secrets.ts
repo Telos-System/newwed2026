@@ -2,6 +2,10 @@ import { env } from "cloudflare:workers";
 
 export type RuntimeSecrets = {
   ENABLE_FREE_AI_RETRY?:string;
+  ENABLE_LEAD_ALERT?: string;
+  LEAD_ALERT_LINE_ID?: string;
+  LEAD_ALERT_RECIPIENTS?: string;
+  PUBLIC_APP_ORIGIN?: string;
   LOCAL_TEST_MODE?: string;
   LOCAL_ALLOW_MANUAL_SEND_ANY?: string;
   LOCAL_CRON_TOKEN?: string;

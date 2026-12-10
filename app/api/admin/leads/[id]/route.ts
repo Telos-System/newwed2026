@@ -10,14 +10,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const lead = await env.DB.prepare("SELECT l.*,e.name AS edition_name FROM leads l LEFT JOIN editions e ON e.id=l.edition_id WHERE l.id=?").bind(id).first();
     if (!lead) throw new HttpError(404, "LEAD_NOT_FOUND", "Lead não encontrado.");
-    const [answers, history, activities, conversations, checkouts] = await Promise.all([
+    const [answers, history, activities, conversations, checkouts, leadAlerts] = await Promise.all([
       env.DB.prepare("SELECT * FROM lead_answers WHERE lead_id=? ORDER BY created_at DESC").bind(id).all(),
       env.DB.prepare("SELECT * FROM pipeline_history WHERE lead_id=? ORDER BY created_at DESC").bind(id).all(),
       env.DB.prepare("SELECT a.*,u.name AS assignee_name FROM activities a LEFT JOIN users u ON u.id=a.assigned_to WHERE a.lead_id=? ORDER BY a.completed_at IS NOT NULL,a.due_at IS NULL,a.due_at,a.created_at DESC").bind(id).all(),
       env.DB.prepare("SELECT * FROM conversations WHERE lead_id=? ORDER BY updated_at DESC").bind(id).all(),
       env.DB.prepare("SELECT c.*,(SELECT status FROM messages WHERE id='confirmation:'||c.id) AS confirmation_status FROM checkouts c WHERE lead_id=? ORDER BY created_at DESC").bind(id).all(),
+      env.DB.prepare("SELECT id,source,recipient_key,recipient_kind,recipient_label,status,provider_message_id,attempts,last_error_code,last_error,sent_at,failed_at,created_at FROM lead_alert_deliveries WHERE lead_id=? ORDER BY created_at DESC LIMIT 20").bind(id).all(),
     ]);
-    return json({ lead, answers: answers.results, history: history.results, activities: activities.results, conversations: conversations.results, checkouts: checkouts.results.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>key!=="billing_document_ciphertext"))) });
+    return json({ lead, answers: answers.results, history: history.results, activities: activities.results, conversations: conversations.results, checkouts: checkouts.results.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>key!=="billing_document_ciphertext"))), leadAlerts: leadAlerts.results });
   } catch (error) { return errorResponse(error); }
 }
 

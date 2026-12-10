@@ -15,6 +15,7 @@ export function EbookPopup({openOnEntry = true}: {openOnEntry?: boolean}) {
   const verification = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const busy = useRef(false);
+  const attemptKey = useRef<string | null>(null);
   const entryHandled = useRef(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -60,9 +61,11 @@ export function EbookPopup({openOnEntry = true}: {openOnEntry?: boolean}) {
     setError('');
     try {
       const turnstileToken = await getTurnstileToken(verification.current);
-      const response = await fetch('/api/public/ebook', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...parsed.data, turnstileToken}), signal: AbortSignal.timeout(20000)});
+      if (!attemptKey.current) attemptKey.current = crypto.randomUUID();
+      const response = await fetch('/api/public/ebook', {method: 'POST', headers: {'content-type': 'application/json', 'idempotency-key': attemptKey.current}, body: JSON.stringify({...parsed.data, turnstileToken}), signal: AbortSignal.timeout(20000)});
       const body = await response.json() as {accepted?: boolean; downloadUrl?: string | null; message?: string};
       if (!response.ok || body.accepted !== true) throw new Error(body.message || 'Não foi possível salvar seu cadastro. Tente novamente.');
+      attemptKey.current = null;
       setResult({downloadUrl: body.downloadUrl ?? null});
     } catch (failure) {
       setError(failure instanceof Error && failure.name !== 'TimeoutError' ? failure.message : 'A conexão demorou. Tente novamente; seu pedido não será duplicado.');

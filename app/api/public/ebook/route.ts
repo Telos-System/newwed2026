@@ -1,19 +1,35 @@
 import {env} from 'cloudflare:workers';
 import {destinosEbook} from '@/content/destinos-ebook';
 import {ebookLeadSchema} from '@/features/leads/ebook-schema';
-import {requireCapability} from '@/server/capabilities';
+import {capabilityEnabled, requireCapability} from '@/server/capabilities';
 import {errorResponse, HttpError, json} from '@/server/http';
 import {verifyTurnstile} from '@/server/integrations/turnstile';
+import {safePublicOrigin} from '@/server/lead-alerts';
 import {normalizeEmail, normalizePhone, sha256} from '@/server/normalization';
+import {publishOutbox} from '@/server/outbox';
 import {clientIp, enforceRateLimit} from '@/server/rate-limit';
 import {readJsonWithLimit, requestIdFrom, responseWithRequestId} from '@/server/request-context';
+
+function optionalIdempotencyKey(request: Request) {
+  const raw = request.headers.get('idempotency-key')?.trim();
+  if (!raw) return null;
+  if (raw.length < 8 || raw.length > 128) throw new HttpError(400, 'INVALID_IDEMPOTENCY_KEY', 'Chave de idempotência inválida.');
+  return raw;
+}
 
 export async function POST(request: Request) {
   const requestId = requestIdFrom(request);
   try {
     requireCapability(env, 'publicLeads');
     const origin = request.headers.get('origin');
-    if (origin && origin !== new URL(request.url).origin) throw new HttpError(403, 'INVALID_ORIGIN', 'Origem não permitida.');
+    const requestOrigin = new URL(request.url).origin;
+    if (origin && origin !== requestOrigin) throw new HttpError(403, 'INVALID_ORIGIN', 'Origem não permitida.');
+    const idempotencyKey = optionalIdempotencyKey(request);
+    if (idempotencyKey) {
+      const prior = await env.DB.prepare("SELECT response_json FROM idempotency_keys WHERE key=? AND scope='public_ebook'")
+        .bind(idempotencyKey).first<{response_json: string}>();
+      if (prior) return responseWithRequestId(json(JSON.parse(prior.response_json)), requestId);
+    }
     await enforceRateLimit(env, {scope: 'public.ebook', identity: clientIp(request), limit: 5, windowSeconds: 60});
     const input = ebookLeadSchema.parse(await readJsonWithLimit(request, 8192));
     await verifyTurnstile(input.turnstileToken, request.headers.get('cf-connecting-ip'));
@@ -24,8 +40,9 @@ export async function POST(request: Request) {
     const now = new Date().toISOString();
     const leadId = crypto.randomUUID();
     const source = 'ebook-destinos';
-    const landingUrl = `${new URL(request.url).origin}/destinos`;
-    // A captura não altera cadastro/edição/etapa de um lead existente e não cria outbox.
+    const landingUrl = `${requestOrigin}/destinos`;
+    const responseBody = {accepted: true, downloadUrl: destinosEbook.downloadUrl};
+    // A captura não altera cadastro/edição/etapa de um lead existente.
     // As chaves determinísticas impedem duplicação até em requisições simultâneas.
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO leads
@@ -45,7 +62,38 @@ export async function POST(request: Request) {
         SELECT ?,id,'LAST',?,?,?,? FROM leads WHERE dedupe_key=? ON CONFLICT(lead_id,touch_type) DO NOTHING`)
         .bind(`ebook-last:${captureKey}`,landingUrl,source,destinosEbook.id,now,dedupeKey),
     ]);
-    return responseWithRequestId(json({accepted: true, downloadUrl: destinosEbook.downloadUrl}), requestId);
+
+    const persisted = await env.DB.prepare('SELECT id FROM leads WHERE dedupe_key=?').bind(dedupeKey).first<{id: string}>();
+    if (idempotencyKey && persisted) {
+      await env.DB.prepare("INSERT INTO idempotency_keys (key,scope,resource_id,response_json,created_at) VALUES (?,'public_ebook',?,?,?) ON CONFLICT(key) DO NOTHING")
+        .bind(idempotencyKey, persisted.id, JSON.stringify(responseBody), now).run();
+    }
+
+    if (capabilityEnabled(env, 'leadAlert') && persisted) {
+      const submissionId = idempotencyKey ? `ebook:${await sha256(idempotencyKey)}` : `ebook:${captureKey}`;
+      const outboxId = `lead.submitted:${submissionId}`;
+      const crmOrigin = safePublicOrigin(requestOrigin) ?? undefined;
+      const submittedPayload = {
+        leadId: persisted.id,
+        submissionId,
+        source: 'ebook' as const,
+        interestLabel: `E-book: ${destinosEbook.title}`,
+        submittedAt: now,
+        crmOrigin,
+        requestId,
+      };
+      await env.DB.prepare(`INSERT OR IGNORE INTO outbox_events
+        (id,type,aggregate_id,dedupe_key,payload_json,attempts,request_id,created_at)
+        VALUES (?,'lead.submitted',?,?,?,0,?,?)`)
+        .bind(outboxId, persisted.id, outboxId, JSON.stringify(submittedPayload), requestId, now).run();
+      const pending = await env.DB.prepare('SELECT published_at FROM outbox_events WHERE id=?')
+        .bind(outboxId).first<{published_at: string | null}>();
+      if (pending && !pending.published_at) {
+        await publishOutbox(env, {id: outboxId, type: 'lead.submitted', ...submittedPayload});
+      }
+    }
+
+    return responseWithRequestId(json(responseBody), requestId);
   } catch (error) {
     return responseWithRequestId(errorResponse(error, requestId), requestId);
   }
