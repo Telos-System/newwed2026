@@ -44,7 +44,13 @@ export async function asaasRequest<T>(env: AsaasEnvironment,path: string,init: R
   let body:Record<string,unknown>={};
   if(response.body){try{body=await readJsonWithLimit(response,512*1024) as Record<string,unknown>;}catch{if(response.ok)throw new HttpError(502,'ASAAS_INVALID_RESPONSE','O Asaas retornou uma resposta inválida.');}}
   if (!response.ok) {
-    console.error(JSON.stringify({ level:"error",event:"asaas.request_failed",route:path.split('/')[1]?.split('?')[0],status:response.status }));
+    const asaasErrors = response.status !== 401 && response.status !== 403 && Array.isArray(body.errors)
+      ? body.errors.slice(0,5).map((item:unknown) => {
+          const entry = item && typeof item === "object" ? item as Record<string,unknown> : {};
+          return { code: typeof entry.code === "string" ? entry.code.slice(0,80) : undefined, description: typeof entry.description === "string" ? entry.description.slice(0,240) : undefined };
+        })
+      : undefined;
+    console.error(JSON.stringify({ level:"error",event:"asaas.request_failed",route:path.split('/')[1]?.split('?')[0],status:response.status,...(asaasErrors?.length ? { errors:asaasErrors } : {}) }));
     if (response.status === 404) throw new HttpError(404,"ASAAS_RESOURCE_NOT_FOUND","Recurso Asaas não encontrado.");
     if(response.status===401||response.status===403)throw new HttpError(503,'ASAAS_AUTH_FAILED','Confira a chave e o ambiente Asaas configurados.');
     throw new HttpError(502,"ASAAS_ERROR","O Asaas não aceitou a solicitação.");
