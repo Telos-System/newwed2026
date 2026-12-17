@@ -12,11 +12,12 @@ import { applyAsaasPayment,asaasStatusEvent } from "@/server/integrations/asaas-
 import { processStoredAsaasWebhook,type StoredAsaasWebhook } from "@/server/integrations/asaas-webhook";
 import { publishOutbox } from "@/server/outbox";
 import { createAsaasPublicCheckout,expireUnissuedPublicCheckouts } from "@/server/public-checkout";
+import { enqueueLeadWhatsAppAlerts,processLeadWhatsAppAlert } from "@/server/lead-alerts";
 import { processNotificationEmail,type EmailEnv } from "@/server/notifications";
 import { processUazapiBatch,processUazapiStatus } from "@/server/uazapi-webhook";
 import type { RuntimeSecrets } from "@/server/secrets";
 
-type EventBody = { provider?:"meta"|"uazapi"; type:string;externalId?:string;checkoutId?:string;providerPaymentId?:string;id?:string;leadId?:string;resend?:boolean;conversationId?:string;messageId?:string;targetCount?:number;notificationId?:string;userId?:string;requestId?:string };
+type EventBody = { provider?:"meta"|"uazapi"; type:string;externalId?:string;checkoutId?:string;providerPaymentId?:string;id?:string;leadId?:string;submissionId?:string;source?:string;editionId?:string;interestLabel?:string;submittedAt?:string;crmOrigin?:string;recipientKey?:string;deliveryId?:string;resend?:boolean;conversationId?:string;messageId?:string;targetCount?:number;notificationId?:string;userId?:string;requestId?:string };
 type WorkerEnv = Env & RuntimeSecrets & EmailEnv;
 
 async function handleStatus(env: WorkerEnv, externalId: string) {
@@ -65,10 +66,23 @@ async function handleEvent(env: WorkerEnv, body: EventBody) {
   if (body.type === "conversation.summarize" && body.conversationId && body.targetCount) return processConversationSummary(env,body.conversationId,body.targetCount);
   if (body.type === "asaas.reconcile" && body.providerPaymentId) return reconcileAsaas(env,body.providerPaymentId);
   if (body.type === "notification.email" && body.id && body.notificationId && body.userId) return processNotificationEmail(env,body.id,body.notificationId,body.userId);
+  if (body.type === "lead.alert.whatsapp" && body.id) return processLeadWhatsAppAlert(env,body.id);
   if (body.type === "lead.submitted" && body.leadId) {
     const now = new Date().toISOString();
     await env.DB.prepare("INSERT OR IGNORE INTO activities (id,lead_id,type,title,created_at,updated_at) VALUES (?,?,'LEAD_CREATED','Pré-inscrição recebida',?,?)")
       .bind(body.id??`lead:${body.leadId}`,body.leadId,now,now).run();
+    if (body.submissionId) {
+      await enqueueLeadWhatsAppAlerts(env,{
+        leadId:body.leadId,
+        submissionId:body.submissionId,
+        source:body.source==="ebook"?"ebook":"famtour",
+        editionId:body.editionId,
+        interestLabel:body.interestLabel,
+        submittedAt:body.submittedAt,
+        crmOrigin:body.crmOrigin,
+        requestId:body.requestId,
+      });
+    }
     return;
   }
   throw new Error("Unsupported durable event");
@@ -114,6 +128,8 @@ export default {
         .bind(recoveryEnabled(workerEnv)?1:0,recoveryEnabled(workerEnv)?1:0,recoveryEnabled(workerEnv)?1:0,now,recoveryEnabled(workerEnv)?1:0,now,new Date(Date.now() - 2 * 60_000).toISOString()),
       workerEnv.DB.prepare("UPDATE messages SET status='SEND_UNKNOWN',last_error='O resultado do envio não foi confirmado dentro do lease.',failed_at=? WHERE status='SENDING' AND coalesce(send_started_at,created_at)<=?")
         .bind(now,stale),
+      workerEnv.DB.prepare("UPDATE lead_alert_deliveries SET status='SEND_UNKNOWN',last_error_code='DELIVERY_UNKNOWN',last_error='O resultado do aviso de lead não foi confirmado dentro do lease.',failed_at=?,updated_at=? WHERE status='SENDING' AND coalesce(send_started_at,created_at)<=?")
+        .bind(now,now,stale),
     ]);
     const pending = await workerEnv.DB.prepare("SELECT id,type,aggregate_id,payload_json FROM outbox_events WHERE type NOT LIKE 'uazapi.%' AND dispatch_state='PENDING' AND published_at IS NULL AND attempts<10 AND (next_attempt_at IS NULL OR next_attempt_at<=?) ORDER BY created_at LIMIT ?")
       .bind(now,recoveryLimit).all<{ id:string;type:string;aggregate_id:string;payload_json:string }>();

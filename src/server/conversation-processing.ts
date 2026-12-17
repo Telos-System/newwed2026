@@ -13,6 +13,7 @@ import { reconcileUazapiReceipt,type UazapiIncoming } from "@/server/uazapi-webh
 import { sendWhatsAppText,type MetaFetcher } from "@/server/integrations/meta";
 import type { RuntimeSecrets } from "@/server/secrets";
 import { getLineAgent } from "@/server/whatsapp-agents";
+import { isInternalAlertPhone } from "@/server/lead-alerts";
 import { answerWithOpenRouter,openRouterJson } from "@/server/integrations/openrouter";
 
 type ConversationWorkerEnv = Env & RuntimeSecrets;
@@ -38,7 +39,7 @@ async function storeAndSendReply(env: ConversationWorkerEnv,input: {
   const permission = await env.DB.prepare("SELECT mode,claimed_by,opted_out_at,agent_processing_token FROM conversations WHERE id=?")
     .bind(input.conversation.id).first<{ mode:string;claimed_by:string|null;opted_out_at:string|null;agent_processing_token:string|null }>();
   const currentAgent = input.lineId ? await getLineAgent(env,input.lineId) : null;
-  const maySend = capabilityEnabled(env,"agent") && localRecipientAllowed(env,input.phone) && (!input.lineId || (currentAgent?.enabled === 1 && currentAgent.version === input.agentVersion && currentAgent.id === input.agentId))
+  const maySend = capabilityEnabled(env,"agent") && !isInternalAlertPhone(env,input.phone) && localRecipientAllowed(env,input.phone) && (!input.lineId || (currentAgent?.enabled === 1 && currentAgent.version === input.agentVersion && currentAgent.id === input.agentId))
     && permission?.agent_processing_token === input.token
     && !permission.claimed_by
     && !permission.opted_out_at
@@ -105,7 +106,8 @@ export async function processIncomingWhatsApp(env: ConversationWorkerEnv,externa
   const isHistory = event.history === true;
   const outgoing = event.fromMe === true;
   const lineAgent = provider === "uazapi" && payload.lineId ? await getLineAgent(env,payload.lineId) : null;
-  const available=localRecipientAllowed(env,phone) && capabilityEnabled(env,"agent") && (provider!=="uazapi" || (lineAgent?.enabled && (execution==="receive-only" || env.OPENROUTER_API_KEY)));
+  const internalRecipient = isInternalAlertPhone(env,phone);
+  const available=!internalRecipient && localRecipientAllowed(env,phone) && capabilityEnabled(env,"agent") && (provider!=="uazapi" || (lineAgent?.enabled && (execution==="receive-only" || env.OPENROUTER_API_KEY)));
   const initialMode = !available || isHistory || outgoing ? "HUMAN" : "AGENT";
   const text = event.text?.body?.trim() ?? "";
   // Upsert, message and processed marker are atomic; failed persistence remains retryable.

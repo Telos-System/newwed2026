@@ -55,7 +55,7 @@ export function Footer() {
           <ul className="flex flex-col gap-2.5 text-[11px] text-cream/55 font-light">
             <li><a href={WHATSAPP_URL} className="hover:text-cream transition-colors">WhatsApp</a></li>
             <li><a href={`mailto:${EMAIL}`} className="hover:text-cream transition-colors break-all">{EMAIL}</a></li>
-            <li><a href={INSTAGRAM_URL} className="hover:text-cream transition-colors" target="_blank" rel="noopener noreferrer">@new_wed</a></li>
+            <li><a href={INSTAGRAM_URL} className="hover:text-cream transition-colors" target="_blank" rel="noopener noreferrer">@cindy.newwed</a></li>
             <li><a href={INSTAGRAM_DESTINOS_URL} className="hover:text-cream transition-colors" target="_blank" rel="noopener noreferrer">@new_wed_destinos</a></li>
           </ul>
         </div>

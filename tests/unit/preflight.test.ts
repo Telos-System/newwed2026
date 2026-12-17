@@ -20,4 +20,5 @@ describe("preflight por capacidade",()=>{
  it("aceita recebimento sem R2 e sem credenciais comerciais",()=>{expect(run().status).toBe(0);});
  it("bloqueia D1 divergente no receptor",()=>{const result=run(files=>{files['wrangler.uazapi.jsonc'].d1_databases=[];});expect(result.status).toBe(1);expect(result.stderr).toContain('D1');});
  it("bloqueia ativação comercial divergente entre web e consumer",()=>{const result=run(files=>{const env=files['wrangler.jsonc'].env as Record<string,{vars:Record<string,string>}>;env.production.vars.ENABLE_AGENT='true';});expect(result.status).toBe(1);expect(result.stderr).toContain('ENABLE_AGENT');});
+ it("bloqueia divergência de ENABLE_LEAD_ALERT entre web e consumer",()=>{const result=run(files=>{const env=files['wrangler.jsonc'].env as Record<string,{vars:Record<string,string>}>;env.production.vars.ENABLE_LEAD_ALERT='true';});expect(result.status).toBe(1);expect(result.stderr).toContain('ENABLE_LEAD_ALERT');});
 });

@@ -15,7 +15,7 @@ const events = selected(load("wrangler.events.jsonc"));
 const receiver = selected(load("wrangler.uazapi.jsonc"));
 const errors = [];
 const enabled = name => app?.vars?.[name] === "true";
-const commercial = ["ENABLE_MANUAL_SEND","ENABLE_AGENT","ENABLE_CHECKOUT","ENABLE_CONFIRMATION","ENABLE_EMAIL"].some(enabled);
+const commercial = ["ENABLE_MANUAL_SEND","ENABLE_AGENT","ENABLE_CHECKOUT","ENABLE_CONFIRMATION","ENABLE_EMAIL","ENABLE_LEAD_ALERT"].some(enabled);
 const configs = [["app",app],["receiver",receiver],...(commercial ? [["events",events]] : [])];
 for (const [name, config] of configs) {
   if (!config) { errors.push(`${name}: ambiente ${target} ausente`); continue; }
@@ -33,7 +33,7 @@ for (const [name, config] of configs) {
 if (!app?.durable_objects?.bindings?.some(binding => binding.name === "ADMIN_PASSWORD_VERIFIER")) errors.push("app: login próprio sem Durable Object");
 if (!app?.durable_objects?.bindings?.some(binding=>binding.name==="ADMIN_IP_LIMITER")) errors.push("app: proteção de login por IP ausente");
 if(commercial&&(!Number(events?.vars?.D1_READ_BUDGET)||!Number(events?.vars?.D1_WRITE_BUDGET)||!Number(events?.vars?.QUEUE_BUDGET))) errors.push("Monitoramento: definir orçamentos D1 conforme plano aprovado");
-for (const name of ["ENABLE_MANUAL_SEND","ENABLE_AGENT","ENABLE_CHECKOUT","ENABLE_CONFIRMATION","ENABLE_EMAIL"]) {
+for (const name of ["ENABLE_MANUAL_SEND","ENABLE_AGENT","ENABLE_CHECKOUT","ENABLE_CONFIRMATION","ENABLE_EMAIL","ENABLE_LEAD_ALERT"]) {
   if (commercial && app?.vars?.[name] !== events?.vars?.[name]) errors.push(`${name}: controles web/consumer divergentes`);
 }
 if (enabled("ENABLE_AGENT") && receiver?.vars?.ENABLE_AGENT !== app.vars.ENABLE_AGENT) errors.push("ENABLE_AGENT: receptor divergente");

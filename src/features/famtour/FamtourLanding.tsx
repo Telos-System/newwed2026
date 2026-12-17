@@ -17,7 +17,6 @@ import { SuccessScreen } from "@/features/famtour/components/SuccessScreen";
 import { FAMTOUR_EDITIONS, toLegacyFamTour } from "@/features/famtour/lib/famtours";
 import type { PreInscricaoData } from "@/features/famtour/lib/schemas/preInscricao";
 import { landingContent, type LandingValues } from "@/features/landing-pages/catalog";
-import {EbookPopup} from './components/EbookPopup';
 
 function Divisor({ children }: { children: React.ReactNode }) {
   return (
@@ -87,7 +86,6 @@ export function FamtourLanding({ values, preview, previewImage }: { values: Land
 
   return (
     <SiteShell>
-      {!preview && <EbookPopup openOnEntry={!fromEbook && source !== "inscricao"} />}
       <Toaster position="top-center" richColors />
       <main
         className="famtour-landing bg-white"

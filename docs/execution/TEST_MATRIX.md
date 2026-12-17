@@ -151,3 +151,17 @@ Resultados completos de cada execução pertencem ao checkpoint da onda. Falhas 
 - Ensaio local com schema completo, volumes equivalentes, lote transacional e FKs; backup cifrado com recuperação verificada antes do único lote remoto autorizado.
 - Pós-condições reais: Inbox sem conversas/mensagens/memórias, conteúdo dos webhooks removido e deduplicação preservada; usuários, sessões, linhas, atendentes e dados financeiros preservados. UI autenticada sem filtro confirma lista vazia após recarregar.
 - Nenhum código ou schema alterado; gate da versão implantada continua sendo o de CP-35. Probe de autenticação do webhook 200/ignored/queued=0 não substitui mensagem real; destino/horário/tipo do relato aguardam esclarecimento.
+
+## Onda 59 — Aviso automático de novo lead por WhatsApp (Issue #44)
+
+- Unitários (`tests/unit/lead-alerts.test.ts` + `tests/unit/preflight.test.ts`): parsing/validação de `LEAD_ALERT_RECIPIENTS` (direto + grupo `@g.us`) e `LEAD_ALERT_LINE_ID`, proteção contra duplicatas, detecção de telefone interno com variação do nono dígito, formatação da mensagem (`America/Fortaleza`, sanitização, link `/admin?lead=<id>`), allowlist local de grupo em `uazapi.ts` e paridade de `ENABLE_LEAD_ALERT` no preflight. Total: 196/196.
+- Workers (`tests/workers/lead-alerts.test.ts` + `ebook.test.ts` + `cron-read-budget.test.ts`): envio independente para Cindy e grupo sem respostas completas e sem envio ao lead, replay técnico bloqueado × nova submissão válida avisada, popup de e-book com `Idempotency-Key`, falha isolada no grupo com retry individual sem reenviar Cindy, `SEND_UNKNOWN` retido sem retry cego até conciliação explícita, zero disparo retroativo para eventos/leads históricos, blindagem do agente de IA quando destinatária interna responde e recuperação de lease no cron dentro do orçamento D1. Total: 110/110.
+- Migrations locais (`0000`–`0023`): aplicadas e reexecutadas sem pendências. Preflight staging/production e `vinext build` aprovados.
+- `test:visual`: não concluído localmente em Windows (binário Playwright Chromium ausente e `execFileSync('npx')` nos specs existentes); validar no CI Linux da PR. `npm audit --omit=dev` reportou 5 avisos preexistentes (sem alteração de dependências).
+
+## Onda 60 — Retirada do popup, página dedicada do formulário, Instagram Cindy e CRM
+
+- Unitários (`tests/unit/lead-presentation.test.ts` + suíte completa): formatação de data em `America/Fortaleza`, normalização de origem comercial, separação Quente × Frio e tradução legível de respostas de qualificação. Total: 200/200 (25 arquivos).
+- Workers (`tests/workers/crm-leads.test.ts` + suíte completa): separação frio (e-book) × quente (formulário), filtro `?temperature=QUENTE|FRIO`, promoção de lead frio para quente com atualização de `source_system='platform'` e `origin` ao completar `/api/public/leads`, e preservação da data `created_at`. Total: 111/111 (18 arquivos).
+- Specs visuais atualizados (`tests/visual/ebook.spec.ts`, `tests/visual/parity.spec.ts`, `tests/visual/project-branding.spec.ts`): ausência de popup/atalho em `/`, `/destinos` e `/destinos/formulario`, seção inline `#ebook-noronha` exclusiva de Noronha e Instagram `cindy.newwed` na Home (validar execução Playwright no CI Linux).
+- `lint`, `typecheck`, `preflight:launch` (`staging`/`production`) e `vinext build` aprovados; sem migration nova.

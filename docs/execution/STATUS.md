@@ -1,8 +1,14 @@
 # Status de execução
 
-Atualizado em 2026-12-07.
+Atualizado em 2026-12-17.
 
 ## Objetivo ativo
+
+Sincronização de 17/12/2026: a branch publicada em produção (`codex/wave-61-famtour-checkout`, ondas 57 a 61) foi integrada ao `main` junto com as ondas do `main` de 10 e 11/12. Para evitar colisão de numeração, as ondas do `main` passam a D-079/CP-62 e D-080/CP-63, e a migration de alertas passa a `0025_lead_whatsapp_alerts.sql`.
+
+Onda 60 (D-080/CP-63): retirada do popup/atalho de e-book de `/` e `/destinos`, e-book inline apenas em `/destinos/inscricao/famtour-noronha-maio-2027`, página dedicada `/destinos/formulario` (com redirects `/formulario` e `/aplicar`), Instagram da página principal atualizado para `https://www.instagram.com/cindy.newwed/` e CRM com data de entrada no card (desktop/mobile), separação Quente/Frio, origem real e respostas de qualificação legíveis. Branch `codex/wave-60-destinos-form-crm`; sem migration.
+
+Onda 59 (D-079/CP-62, Issue #44): automação de aviso de novo lead no WhatsApp (`/api/public/leads` e `/api/public/ebook`) integrada em `main` (`f6b6398`) com `ENABLE_LEAD_ALERT=true` em produção e migration `0025`. Aguarda configuração dos secrets da Cindy (`LEAD_ALERT_LINE_ID=atendimento` e `LEAD_ALERT_RECIPIENTS`) no Worker `new-wed-platform-events`.
 
 Onda 61 (D-078/CP-61). Checkout do Famtour com captura no CRM e fila manual publicado em produção em 07/12/2026. Migration 0024 aplicada. Validação do Asaas Sandbox aguarda chave ativa.
 
@@ -145,6 +151,7 @@ Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato 
 
 ## Bloqueios externos
 
+- Issue #44 (avisos de lead no WhatsApp): sessão Wrangler local expirada — aguardando `npx wrangler login` na conta New Wed (`41245f76790f4922487ec395c9e3bcec`) para aplicar migration `0025`, gravar secrets da Cindy (`atendimento`) e publicar `web` + `events`. Grupo (`@g.us`) pendente de confirmação com Paulo (entra depois só atualizando o secret).
 - Asaas produção: chave validada em CP-37; webhook e aceite financeiro remoto pendentes. Checkout/confirmação/e-mail desligados; domínio de e-mail pendente.
 - Sem linha de teste separada configurada em homologação; nunca usar a linha ativa para fixtures.
 - Vídeo final não fornecido; imagem atual preservada.

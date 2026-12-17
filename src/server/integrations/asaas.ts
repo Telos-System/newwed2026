@@ -44,7 +44,13 @@ export async function asaasRequest<T>(env: AsaasEnvironment,path: string,init: R
   let body:Record<string,unknown>={};
   if(response.body){try{body=await readJsonWithLimit(response,512*1024) as Record<string,unknown>;}catch{if(response.ok)throw new HttpError(502,'ASAAS_INVALID_RESPONSE','O Asaas retornou uma resposta inválida.');}}
   if (!response.ok) {
-    console.error(JSON.stringify({ level:"error",event:"asaas.request_failed",route:path.split('/')[1]?.split('?')[0],status:response.status }));
+    const asaasErrors = response.status !== 401 && response.status !== 403 && Array.isArray(body.errors)
+      ? body.errors.slice(0,5).map((item:unknown) => {
+          const entry = item && typeof item === "object" ? item as Record<string,unknown> : {};
+          return { code: typeof entry.code === "string" ? entry.code.slice(0,80) : undefined, description: typeof entry.description === "string" ? entry.description.slice(0,240) : undefined };
+        })
+      : undefined;
+    console.error(JSON.stringify({ level:"error",event:"asaas.request_failed",route:path.split('/')[1]?.split('?')[0],status:response.status,...(asaasErrors?.length ? { errors:asaasErrors } : {}) }));
     if (response.status === 400 && path === "/checkouts" && init.method === "POST") {
       throw new HttpError(422,"ASAAS_CHECKOUT_REJECTED","O Asaas recusou os dados do pagamento.");
     }

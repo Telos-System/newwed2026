@@ -2,7 +2,7 @@
 export const WHATSAPP_NUMBER = "5581973273996";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 export const EMAIL = "contato@gruponewwed.com.br";
-export const INSTAGRAM_URL = "https://www.instagram.com/new_wed/";
+export const INSTAGRAM_URL = "https://www.instagram.com/cindy.newwed/";
 export const INSTAGRAM_DESTINOS_URL = "https://www.instagram.com/new_wed_destinos/";
 export const CITY = "Recife · Pernambuco";
 
