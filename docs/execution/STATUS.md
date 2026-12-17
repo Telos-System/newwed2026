@@ -4,11 +4,9 @@ Atualizado em 2026-12-17.
 
 ## Objetivo ativo
 
-Sincronização de 17/12/2026: a branch publicada em produção (`codex/wave-61-famtour-checkout`, ondas 57 a 61) foi integrada ao `main` junto com as ondas do `main` de 10 e 11/12. Para evitar colisão de numeração, as ondas do `main` passam a D-079/CP-62 e D-080/CP-63, e a migration de alertas passa a `0025_lead_whatsapp_alerts.sql`.
+Onda 64 (D-081/CP-64): inclusão da logomarca do Governo de Pernambuco na seção **Marcas e parceiros** de `/destinos` (`src/features/famtour/components/Parceiros.tsx`) mantendo fundo `#f7f4ee`, blocos turquesa `#5B9998` e ordem `Azul` → `Empetur` → `Governo de Pernambuco`. Branch `codex/wave-64-logo-governo-pe`; sem migration; aguardando confirmação para merge/push em `main`.
 
-Onda 60 (D-080/CP-63): retirada do popup/atalho de e-book de `/` e `/destinos`, e-book inline apenas em `/destinos/inscricao/famtour-noronha-maio-2027`, página dedicada `/destinos/formulario` (com redirects `/formulario` e `/aplicar`), Instagram da página principal atualizado para `https://www.instagram.com/cindy.newwed/` e CRM com data de entrada no card (desktop/mobile), separação Quente/Frio, origem real e respostas de qualificação legíveis. Branch `codex/wave-60-destinos-form-crm`; sem migration.
-
-Onda 59 (D-079/CP-62, Issue #44): automação de aviso de novo lead no WhatsApp (`/api/public/leads` e `/api/public/ebook`) integrada em `main` (`f6b6398`) com `ENABLE_LEAD_ALERT=true` em produção e migration `0025`. Aguarda configuração dos secrets da Cindy (`LEAD_ALERT_LINE_ID=atendimento` e `LEAD_ALERT_RECIPIENTS`) no Worker `new-wed-platform-events`.
+Sincronização de 17/12/2026: `main` unificou `codex/wave-61-famtour-checkout` (ondas 57–61), onda 59/Issue #44 (D-079/CP-62, migration `0025`) e onda 60 (D-080/CP-63). Workers `new-wed-platform-production` e `new-wed-platform-events-production` conectados via Workers Builds à `main` em `Telos-System/newwed2026`, com linha `atendimento` `connected` no D1 e avisos de novo lead validados ao vivo para Cindy e grupo de tráfego.
 
 Onda 61 (D-078/CP-61). Checkout do Famtour com captura no CRM e fila manual publicado em produção em 07/12/2026. Migration 0024 aplicada. Validação do Asaas Sandbox aguarda chave ativa.
 
@@ -28,16 +26,8 @@ Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato 
 
 ## Base preservada
 
-- Ondas 0–16: funcionalidades e publicações em CP-00 a CP-16.
-- Ondas 17–20: parser de conexão, renovação explícita de QR, fim do polling conectado e recuperação de histórico; CP-17 a CP-20.
-- Migrations em produção até 0024. Produção usa D1 `2263d378-59c9-4e5a-8d9b-a6e0140767dd`.
-- Conta Cloudflare New Wed: `41245f76790f4922487ec395c9e3bcec`, perfil Wrangler `newwed-production`.
-
-## Ondas 21–25 concluídas
-
-- Dependências, preflight por capacidades, staging isolado e recuperação de produção verificados em CP-21.
-- Histórico limitado/retomável, paginação estável, erros globais e polling serial em CP-22/CP-23.
-- Retenção/lease da outbox, flags independentes, revisão de envio incerto e checkout/confirmação UAZAPI em CP-24/CP-25; legado Meta preservado.
+- Ondas 0–25: funcionalidades, publicações, fila durável, UAZAPI e recuperação operacional em CP-00 a CP-25.
+- Migrations em produção até 0025 (`2263d378-59c9-4e5a-8d9b-a6e0140767dd`); conta Cloudflare New Wed `41245f76790f4922487ec395c9e3bcec`.
 - Gates aprovados por onda; CP-25: 97 unitários, 49 Workers, 57 visuais, D1/recuperação, tipos/lint/build/auditoria.
 
 ## Ondas 26–27 — Operação e stack locais
@@ -151,8 +141,6 @@ Onda 44: compactar o popup no celular (D-064/CP-44), conforme relato do contato 
 
 ## Bloqueios externos
 
-- Issue #44 (avisos de lead no WhatsApp): sessão Wrangler local expirada — aguardando `npx wrangler login` na conta New Wed (`41245f76790f4922487ec395c9e3bcec`) para aplicar migration `0025`, gravar secrets da Cindy (`atendimento`) e publicar `web` + `events`. Grupo (`@g.us`) pendente de confirmação com Paulo (entra depois só atualizando o secret).
-- Asaas produção: chave validada em CP-37; webhook e aceite financeiro remoto pendentes. Checkout/confirmação/e-mail desligados; domínio de e-mail pendente.
+- Asaas produção: chave em `.dev.vars`/secrets validada em leitura HTTP 200; preencher campo `site` (`https://newwed.com.br`) e verificar `bankAccountInfo` no painel Asaas antes de habilitar checkout público em produção. Checkout/e-mail seguem controlados pelas flags.
+- Link ManyChat / Instagram: atualizar para `https://newwed.com.br/destinos/formulario?utm_source=instagram&utm_medium=manychat`.
 - Sem linha de teste separada configurada em homologação; nunca usar a linha ativa para fixtures.
-- Vídeo final não fornecido; imagem atual preservada.
-- Piloto real e observação por 24h ainda pendentes.

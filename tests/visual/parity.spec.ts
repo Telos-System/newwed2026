@@ -256,14 +256,14 @@ for (const [viewportName,width,height] of viewports) {
       await expect(page).toHaveURL(`${siteOrigin}/destinos?edicao=famtour-rn-abril-2027#${section}`);
       await expect(page.locator(`.famtour-landing #${section}`)).toBeInViewport();
     }
-    await expect(page.locator('#parceiros img')).toHaveCount(2);
-    expect(await page.locator('#parceiros img').evaluateAll(images => images.map(image => image.getAttribute('alt')))).toEqual(['Azul', 'Empetur']);
+    await expect(page.locator('#parceiros img')).toHaveCount(3);
+    expect(await page.locator('#parceiros img').evaluateAll(images => images.map(image => image.getAttribute('alt')))).toEqual(['Azul', 'Empetur', 'Governo de Pernambuco']);
     for (const partner of await page.locator('#parceiros li').all()) await expect(partner).toHaveCSS('background-color', 'rgb(91, 153, 152)');
     const partners = await page.locator('#parceiros ul').evaluate(element => {
       const boxes = Array.from(element.children).map(child => child.getBoundingClientRect());
-      return { columns:getComputedStyle(element).gridTemplateColumns.split(' ').length, sameRow:boxes[0].top === boxes[1].top };
+      return { columns:getComputedStyle(element).gridTemplateColumns.split(' ').length, sameRow:boxes[0].top === boxes[1].top && boxes[1].top === boxes[2].top };
     });
-    expect(partners.columns).toBe(2);
+    expect(partners.columns).toBe(3);
     expect(partners.sameRow).toBe(true);
     await mkdir(resolve("test-results/visual/destinos"), { recursive: true });
     await page.locator('#parceiros').screenshot({ path: resolve(`test-results/visual/destinos/partners-${viewportName}.png`), animations: 'disabled' });
